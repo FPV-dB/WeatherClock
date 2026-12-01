@@ -10,7 +10,7 @@ Blitzortung data is free for private, non-commercial use. Please keep it that wa
 - `push.sh` runs every minute and sends that summary to `POST /api/lightning` on every clock, using Apple's `curl` (macOS blocks background Python from the local network). It reads the clock's city from the clock itself, and finds the other clocks on the same Wi-Fi by itself, so `clocks.txt` needs only one address.
 - If the feed stops, `push.sh` stops sending and the clocks show "waiting" after 5 minutes.
 
-On the clock, the Lightning face joins the rotation only while there has been a strike within the radius in the last 30 minutes. Picked by hand, it always shows: "No lightning nearby" when all is clear.
+On the clock, the Lightning face joins the rotation only while there has been a strike within the radius in the last 30 minutes. Picked by hand, it always shows: "No lightning detected" when all is clear.
 
 ## Set up (macOS)
 
