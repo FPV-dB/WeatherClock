@@ -1,23 +1,23 @@
 {
-  "version": "2.0.24",
+  "version": "2.0.25",
   "date": "2026-12-02",
   "file": "weatherclock.bin",
-  "size": 646256,
+  "size": 649632,
   "gz": "weatherclock.bin.gz",
-  "gzsize": 465179,
-  "sig": "KWmxQeJMnC0aSLLRHyJtmJDQlPV6IvJsc1m/BKl9eSC9kbsvDpyCWezRfsqgoYJcVkmG1YppI39Y4oZIxu4PX0cEgvVyEwK/HZyNSNqojf+DNwL7Sc6f2EGyWv0qBcL8T9rMmALLe2vR6kMjAGp7miG1LAjlOgT8ac+hyQOOkRlc6bdvi5VSLFpx1xQ10HY0Yslg7oKbBTL7aCgg/KWhAnMk20D9REQekFGDt176G5rJxwtYpNuU+1RgNamptTHxR5lV83MLU2wMnfIyJtuE+vi15CPFD9PlIyaLNX2QjuaHAEQGlfUDuClXrDPWi4J4jiFd6GGOXGUXqRT+sSR7sA==",
-  "gzsig": "qLGbDvpEfoQ6NwaLCWmtJysmVQwK/FQAYPEJhwFtpLYB4PNhwYfaxyb0azPM+FU/1gXTJU8N1x3kv/KiziX6FaCv1dnJeWNzqGJTdXSQ41yG7aDLwgt7TWCCHyCiSWvx9S6qRdiKbaht1LKtO7eCEIhY694GwnrEqylxlpFg/qCqROY1lJB5vHubZDWVKcX1YTn7+rUFi9iEAEj7J3vI1gEClTpTKehZ5oDwXg14FpxDrpeQU2Jo6tn5V1QWogN+H2toPVZu1PxCy7pvzHZA5IAj1ikaES3zIzaVjABYttHXIokDzOBRk3dsfgbSgd+DTRCtFFpNupW1CH/WnD6Mlw==",
-  "panel": "panel-e8a03c276ddc40f5b57ed422.html.gz",
-  "psri": "sha256-6KA8J23cQPW1ftQiXOfBW2Dl7s9PwUy0xqnYNVvWBc4=",
+  "gzsize": 468126,
+  "sig": "Dj6PomNgB8qoLcAQCeuy1dDwrDJGL2tKRLg7fjBKJaV/DxFcjSXh5JELaIpLjwlrYrQge6iqiXpn6o1pGVq9x1EGEM5r8yEh3qzGjS8mmnKg1I97rLE0JH5PAOvOOJq6YuWSmqZ5RdH+oFxJpaWtsdjU/RTfkDcFTiL/BlenyJep7KMky1FEYydtujPSPTmzeUSnA+9alsZVRk1urqKUJM/5SPFD9l3TxgENEZD9mc2APqH4t/gk5jl/1EAseh6qOBs9xpnpqxTpvwsFAyhDErmlIGjqWNDF0TuVDXy6rC1zELu0/+RCV6cVNk5pgAWP6ywTpAOr4Ch9utukQSV6nA==",
+  "gzsig": "GOH/mOf0AbkT0HdBxPevTs761oAESmkSvavB7eTCgqsBU8xNBYvHYfj+Bd79oumC4oso3OQQB0AO7l63AFkOcGjvgZurDkru0aIT9fifBEouhjZwi3d7Jll/emuo+vmhOZJL1Q6OUsPuxsU1Y6O4iUQanfVW2gTWzfDZeI+0FNaAThOHbu+0pY67xN0YRoRgbCAfMcppLswit6+9JiL8UXUVX9yara4FPYaQVZdwC5oJkajNahPWje1+0sDlJbCmWdNp6O4aQmKi/wUBgF8lHsMLD3K1zm/a1hW/1Wxr4Y0FA/j9NGB3nu5YnS7xCEecMVpKen0h7gfmZyI7T/roow==",
+  "panel": "panel-2d8241575feb572549a45b6b.html.gz",
+  "psri": "sha256-LYJBV1/rVyVJpFtrM1dwIPpCYGETY2BirKbFuxqbC6k=",
   "notes": {
     "en": [
-      "Animated Moon face"
+      "Animated Air & UV, AI Usage, Energy War, World clock; animated panel previews"
     ],
     "pt": [
-      "Animated Moon face"
+      "Animated Air & UV, AI Usage, Energy War, World clock; animated panel previews"
     ],
     "es": [
-      "Animated Moon face"
+      "Animated Air & UV, AI Usage, Energy War, World clock; animated panel previews"
     ]
   }
 }
