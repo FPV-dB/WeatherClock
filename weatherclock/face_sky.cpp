@@ -77,19 +77,41 @@ static void hhmm(const UiState &s, int m, char *out, size_t n) {
 // ---------- Sky ----------
 static int skyBx = -100, skyBy = -100;  // where the sun or moon was drawn (for the animation)
 static bool skyDay = true;
+// Lit span of row dy on a moon disc of radius r (a..b from the centre; empty when b <= a), seen from the
+// northern hemisphere waxing lit on the right; mirrored in the southern hemisphere.
+static void moonLitSpan(int dy, int r, float age, bool south, float &a, float &b) {
+  const float p = age / 29.530589f, k = cosf(2 * K_PI * p), w = sqrtf((float)(r * r - dy * dy));
+  if (p < 0.5f) { a = w * k; b = w; } else { a = -w; b = -w * k; }
+  if (south) { float t = -b; b = -a; a = t; }
+}
+// weatherbox: the dark "seas" of the moon (in fortieths of the radius), drawn on the big Moon face only
+static const int8_t MARIA[][3] PROGMEM = {{-13, -13, 8}, {7, -9, 7}, {-5, 10, 8}, {14, 14, 5}, {-22, 2, 4},
+                                          {3, -24, 4}, {19, -17, 4}, {10, 27, 3}};
 // Moon disc of radius r: lit part by the moon's age; mirrored in the southern hemisphere.
-static void moonDisc(int cx, int cy, int r, float age, bool south) {
-  const float p = age / 29.530589f, k = cosf(2 * K_PI * p);
+static void moonDisc(int cx, int cy, int r, float age, bool south, bool seas = false) {
   const uint16_t lit = uiRgb(236, 232, 214), dark = uiRgb(46, 48, 58);
   for (int dy = -r; dy <= r; dy++) {
     const float w = sqrtf((float)(r * r - dy * dy));
-    float a, b;  // lit span, seen from the northern hemisphere: waxing lit on the right
-    if (p < 0.5f) { a = w * k; b = w; } else { a = -w; b = -w * k; }
-    if (south) { float t = -b; b = -a; a = t; }
+    float a, b;
+    moonLitSpan(dy, r, age, south, a, b);
     const int x0 = cx - (int)lroundf(w), x1 = cx + (int)lroundf(w);
     G->drawFastHLine(x0, cy + dy, x1 - x0 + 1, dark);
     const int l0 = cx + (int)lroundf(a), l1 = cx + (int)lroundf(b);
     if (l1 > l0) G->drawFastHLine(l0, cy + dy, l1 - l0 + 1, lit);
+    if (!seas) continue;
+    for (size_t i = 0; i < sizeof MARIA / sizeof MARIA[0]; i++) {  // seas: darker on the lit side, faint on the dark
+      const int mx = cx + (int8_t)pgm_read_byte(&MARIA[i][0]) * r / 40, my = cy + (int8_t)pgm_read_byte(&MARIA[i][1]) * r / 40;
+      const int mr = (int8_t)pgm_read_byte(&MARIA[i][2]) * r / 40, ry = cy + dy - my;
+      if (ry < -mr || ry > mr) continue;
+      const int mw = (int)lroundf(sqrtf((float)(mr * mr - ry * ry)));
+      int s0 = mx - mw, s1 = mx + mw;
+      if (s0 < x0) s0 = x0;
+      if (s1 > x1) s1 = x1;
+      if (s1 < s0) continue;
+      G->drawFastHLine(s0, cy + dy, s1 - s0 + 1, uiRgb(51, 53, 63));
+      const int t0 = s0 > l0 ? s0 : l0, t1 = s1 < l1 ? s1 : l1;
+      if (l1 > l0 && t1 >= t0) G->drawFastHLine(t0, cy + dy, t1 - t0 + 1, uiRgb(204, 200, 184));
+    }
   }
   G->drawCircle(cx, cy, r, uiRgb(90, 92, 104));
 }
@@ -571,10 +593,57 @@ static void moonCard(int x, int y, const char *label, const char *value, uint16_
 }
 
 static const int MOON_X = 62, MOON_Y = 80, MOON_R = 40;
-static void paintMoonHalo(const UiState &s) {
-  const int ph = (int)(s.ms / 120 % 20), w = ph < 10 ? ph : 20 - ph;  // ~2.4 s breath
+// weatherbox: the animated box around the moon; it stops above the "now up" line (y 128) and left of the name (x 116)
+static const int MA_X = 10, MA_Y = 26, MA_W = 104, MA_H = 102;
+static uint32_t moonIntroAt = 0;  // when the face came on: the phase sweeps from new moon to today's
+static const uint32_t MOON_INTRO_MS = 1800;
+static const uint8_t MOON_STARS[][2] PROGMEM = {{13, 33}, {29, 30}, {46, 28}, {85, 29}, {104, 31}, {111, 46}, {11, 53},
+                                               {112, 70}, {9, 90}, {111, 100}, {12, 118}, {24, 124}, {99, 124}, {108, 117}};
+static void paintMoonArt(const UiState &s) {
+  G->fillRect(MA_X, MA_Y, MA_W, MA_H, BG);
+  // twinkling stars, each at its own pace; the brighter ones get a small cross
+  for (size_t i = 0; i < sizeof MOON_STARS / sizeof MOON_STARS[0]; i++) {
+    const int x = pgm_read_byte(&MOON_STARS[i][0]), y = pgm_read_byte(&MOON_STARS[i][1]);
+    const uint32_t per = 1400 + (i * 397) % 1900, t = (s.ms + i * 731) % per;
+    const int lv = (int)(t * 32 / per), b = lv < 16 ? lv : 31 - lv;  // 0..15..0
+    const uint16_t c = mix16(BG, uiRgb(220, 226, 255), 3 + b * 13 / 15);
+    G->drawPixel(x, y, c);
+    if (b >= 11 && i % 3 == 0) {
+      const uint16_t d = mix16(BG, uiRgb(220, 226, 255), b - 7);
+      G->drawPixel(x - 1, y, d); G->drawPixel(x + 1, y, d); G->drawPixel(x, y - 1, d); G->drawPixel(x, y + 1, d);
+    }
+  }
+  // now and then a shooting star crosses behind the moon
+  if (s.ms) {
+    const uint32_t cyc = s.ms / 7000, t = s.ms % 7000;
+    if (t < 720) {
+      static const int8_t P[3][4] = {{108, 30, 30, 70}, {20, 32, 100, 58}, {112, 58, 40, 30}};
+      const int8_t *p = P[cyc % 3];
+      const int fade = t > 560 ? (720 - (int)t) / 10 : 16;
+      int px = 0, py = 0;
+      for (int k = 0; k < 8; k++) {  // head and a fading tail
+        const int tt = (int)t - k * 30 < 0 ? 0 : (int)t - k * 30;
+        const int x = p[0] + (p[2] - p[0]) * tt / 720, y = p[1] + (p[3] - p[1]) * tt / 720;
+        const uint16_t c = mix16(BG, uiRgb(255, 255, 255), (16 - k * 2) * fade / 16);
+        if (k == 0) G->fillRect(x, y, 2, 2, c);
+        else G->drawLine(px, py, x, y, c);
+        px = x; py = y;
+        if (tt == 0) break;
+      }
+    }
+  }
+  // a soft halo that breathes (~2.4 s)
+  const int ph = (int)(s.ms / 120 % 20), w = ph < 10 ? ph : 20 - ph;
   for (int i = 0; i < 3; i++)
-    G->drawCircle(MOON_X, MOON_Y, MOON_R + 3 + i * 2 + w / 4, mix16(BG, uiRgb(140, 144, 170), (10 - w) * (3 - i) / 3));
+    G->drawCircle(MOON_X, MOON_Y, MOON_R + 2 + i * 2 + w / 5, mix16(BG, uiRgb(170, 176, 210), (12 - w) * (3 - i) / 3));
+  // the phase: on arrival it sweeps from new moon to today's (eased), then stays
+  float age = moon.age;
+  const uint32_t since = s.ms - moonIntroAt;
+  if (moonIntroAt && since < MOON_INTRO_MS) {
+    const float u = 1 - since / (float)MOON_INTRO_MS;
+    age *= 1 - u * u * u;
+  }
+  moonDisc(MOON_X, MOON_Y, MOON_R, age, s.south, true);
 }
 
 static void paintMoon(void *c) {
@@ -584,8 +653,7 @@ static void paintMoon(void *c) {
     textC(120, 110, 2, MUTED, tr("Sem hora ou cidade", "No time or city yet", "Sin hora o ciudad"));
     return;
   }
-  paintMoonHalo(s);
-  moonDisc(MOON_X, MOON_Y, MOON_R, moon.age, s.south);
+  paintMoonArt(s);
   // name, % lit and age
   const char *n = moonName(moonPhase(s.now));
   const int nw = vecWidth(VF_OUTFIT_TXT, n, 18);
@@ -617,24 +685,21 @@ static void paintMoon(void *c) {
   dayLabel(moon.newAt, moon.off, t, sizeof t);
   moonCard(124, 190, tr("LUA NOVA", "NEW MOON", "LUNA NUEVA"), t, uiRgb(150, 160, 210));
 }
-static void paintMoonAnim(void *c) {
-  const UiState &s = *(const UiState *)c;
-  G->fillRect(MOON_X - MOON_R - 12, MOON_Y - MOON_R - 12, 2 * MOON_R + 24, 2 * MOON_R + 24, BG);
-  paintMoonHalo(s);
-  moonDisc(MOON_X, MOON_Y, MOON_R, moon.age, s.south);
-}
+static void paintMoonAnim(void *c) { paintMoonArt(*(const UiState *)c); }
 
 void themeMoon(const UiState &s, bool full) {
   topBar(s, full);
+  if (full) moonIntroAt = s.ms;  // the face just came on (0 in still previews: no sweep)
   if (bodyDue(s, full, 10)) {
     moonUpdate(s);
     uiPaint(full, 0, 24, 240, 216, paintMoon, (void *)&s);
     return;
   }
-  static uint32_t lastAnim = 0;  // weatherbox: a soft halo breathes around the moon
+  // weatherbox: stars twinkle, a shooting star now and then, the halo breathes (~8 frames a second)
+  static uint32_t lastAnim = 0;
   if (moon.ok && s.ms - lastAnim >= 120) {
     lastAnim = s.ms;
-    uiPaint(false, MOON_X - MOON_R - 12, MOON_Y - MOON_R - 12, 2 * MOON_R + 24, 2 * MOON_R + 24, paintMoonAnim, (void *)&s);
+    uiPaint(false, MA_X, MA_Y, MA_W, MA_H, paintMoonAnim, (void *)&s);
   }
 }
 
