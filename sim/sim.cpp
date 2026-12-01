@@ -597,7 +597,7 @@ int main() {
       UiState w = base(14, 37, 24);
       w.theme = THEME_DRONE;
       w.wx.wind = z.wind; w.wx.gust = z.gust; w.wx.wdir = z.dir; w.wx.code = z.code; w.wx.version = 10 + k;
-      w.wx.hw[0] = z.wind; w.wx.hg[0] = z.gust;
+      w.wx.hw[0] = z.wind; w.wx.hg[0] = z.gust; w.wx.droneValid = true;
       for (int i = 0, n = atoi(nf); i < n; i++) {
         w.ms = 1000 + i * 120;
         uiRenderClock(w);

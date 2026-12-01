@@ -81,6 +81,39 @@ static void diffText(long diffSec, char *out, size_t n) {
 }
 
 // ---------- World clock ----------
+// weatherbox: the day/night icon of each city moves: the sun's rays turn, and two small stars twinkle by the moon
+static void wcIcon(const UiState &s, int cx, int cy, float is, bool day, int i) {
+  if (day) {
+    weatherIcon(cx, cy, is, 0, true, BG, s.ms);  // with ms the rays turn
+    return;
+  }
+  moonShape(cx, cy, is, BG);
+  if (!s.ms) return;
+  for (int k = 0; k < 2; k++) {
+    const uint32_t per = 1300 + k * 500 + i * 170, t = (s.ms + i * 400 + k * 650) % per;
+    const int lv = (int)(t * 32 / per), b = lv < 16 ? lv : 31 - lv;  // 0..15..0
+    const int x = cx + (k ? 9 : -11) * is * 1.4f, y = cy + (k ? -12 : 10) * is * 1.4f;
+    const uint16_t c = mix16(BG, NIGHT, b);
+    G->drawPixel(x, y, c);
+    if (b > 9) { G->drawPixel(x - 1, y, mix16(BG, NIGHT, b - 8)); G->drawPixel(x + 1, y, mix16(BG, NIGHT, b - 8));
+                 G->drawPixel(x, y - 1, mix16(BG, NIGHT, b - 8)); G->drawPixel(x, y + 1, mix16(BG, NIGHT, b - 8)); }
+  }
+}
+static void paintWcIcons(void *ctx) {
+  const UiState &s = *(const UiState *)ctx;
+  const UiWorld *w = s.world;
+  G->fillRect(0, TOP, 34, 240 - TOP, BG);
+  const int n = w->nc, R = rowH(n);
+  for (int i = 0; i < n; i++) {
+    const UiWorldCity &c = w->c[i];
+    if (!c.offOk) continue;
+    const int y = TOP + i * R, cy = y + R / 2;
+    if (i) G->drawFastHLine(8, y, 26, CARD2);
+    const long hh = ((long)s.utc + c.off) % 86400 / 3600;
+    wcIcon(s, 18, cy, R >= 46 ? 0.62f : 0.48f, hh >= 6 && hh < 18, i);
+  }
+}
+
 static void paintWorldClock(void *ctx) {
   const UiState &s = *(const UiState *)ctx;
   header(s, "WORLD CLOCK", BAND_CLOCK);
@@ -112,9 +145,7 @@ static void paintWorldClock(void *ctx) {
     const long days = t / 86400, sod = t % 86400;
     const int hh = sod / 3600, mm = sod / 60 % 60, wd = (int)((days + 4) % 7);  // 1970-01-01 was a Thursday
     const bool day = hh >= 6 && hh < 18;
-    const float is = R >= 46 ? 0.62f : 0.48f;
-    if (day) sunShape(18, cy, is);
-    else moonShape(18, cy, is, BG);
+    wcIcon(s, 18, cy, R >= 46 ? 0.62f : 0.48f, day, i);
     // time: Outfit, right-aligned; in 12-hour mode AM/PM goes on the line below
     int h12 = hh;
     if (s.hour12) h12 = hh % 12 ? hh % 12 : 12;
@@ -145,9 +176,18 @@ void themeWorldClock(const UiState &s, bool full) {
   // redraw once a minute, or when the cities/offsets change
   const uint32_t key = (s.utc / 60) * 131u + (s.now.tm_hour * 60u + s.now.tm_min) * 977u + s.now.tm_mday * 13u + (w ? w->version : 0) * 7u + s.hour12 + (s.timeOk ? 2 : 0) +
                        (uint32_t)s.accent * 17u;
-  if (!full && key == lastKey) return;
-  lastKey = key;
-  uiPaint(full, 0, 0, 240, 240, paintWorldClock, (void *)&s);
+  static uint32_t lastAnim = 0;
+  if (full || key != lastKey) {
+    lastKey = key;
+    lastAnim = s.ms;
+    uiPaint(full, 0, 0, 240, 240, paintWorldClock, (void *)&s);
+    return;
+  }
+  // weatherbox: only the icon column moves
+  if (w && w->nc && s.timeOk && s.utc && s.ms - lastAnim >= 150) {
+    lastAnim = s.ms;
+    uiPaint(false, 0, TOP, 34, 240 - TOP, paintWcIcons, (void *)&s);
+  }
 }
 
 // ---------- World weather ----------
