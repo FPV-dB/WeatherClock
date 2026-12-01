@@ -7,6 +7,7 @@
 static const uint16_t BOLT = uiRgb(255, 214, 60);
 static const uint16_t AMBER = uiRgb(255, 150, 40);
 static const uint16_t CLEAR = uiRgb(111, 219, 172);
+static const uint16_t CLEAR_DIM = uiRgb(52, 120, 92);
 static const uint16_t FLASH_BG = uiRgb(28, 26, 40);
 static const uint16_t FLASH_CARD = uiRgb(46, 44, 60);
 static const uint32_t NO_STRIKE = 0xFFFFFFFFUL;
@@ -70,9 +71,26 @@ static uint16_t ltTitleColor(const UiState &s) {
   return mix16(AMBER, BOLT, p < 0 ? 0 : p > 16 ? 16 : p);
 }
 
+// All clear: the green title breathes slowly (about one cycle every 3 seconds).
+static uint16_t ltClearColor(const UiState &s) {
+  int p = 8 + (int)(8 * sinf(s.ms * 0.0021f));
+  return mix16(CLEAR_DIM, CLEAR, p < 0 ? 0 : p > 16 ? 16 : p);
+}
+
+// Size-2 text with 1 px less between letters, so "No lightning detected" (21 letters) fits the 240 px screen.
+static void ltTight(int cx, int y, uint16_t c, const char *str) {
+  const int n = strlen(str), adv = 11;
+  int x = cx - (n * adv - 2) / 2;
+  char ch[2] = {0, 0};
+  for (int i = 0; i < n; i++, x += adv) {
+    ch[0] = str[i];
+    text(x, y, 2, c, ch);
+  }
+}
+
 static void ltTitle(const LtView &v, uint16_t bg) {
   if (v.mode == LT_ACTIVE) textC(120, 124, 2, ltTitleColor(*v.s), "Lightning detected");
-  else if (v.mode == LT_CLEAR) textC(120, 124, 2, CLEAR, "No lightning nearby");
+  else if (v.mode == LT_CLEAR) ltTight(120, 124, ltClearColor(*v.s), "No lightning detected");
   else textC(120, 124, 2, MUTED, "Lightning");
   (void)bg;
 }
@@ -211,8 +229,8 @@ void themeLightning(const UiState &s, bool full) {
     return;
   }
   if (v.flash || s.ms - lastAnim < 120) return;
-  // between redraws, only the storm icon and the glowing title move (~8 frames per second, off-screen)
+  // between redraws, only the weather icon and the glowing title move (~8 frames per second, off-screen)
   lastAnim = s.ms;
   uiPaint(false, 14, 36, 100, 86, paintLtIcon, &v);
-  if (v.mode == LT_ACTIVE) uiPaint(false, 0, 122, 240, 18, paintLtTitle, &v);
+  if (v.mode != LT_WAIT) uiPaint(false, 0, 122, 240, 18, paintLtTitle, &v);
 }
