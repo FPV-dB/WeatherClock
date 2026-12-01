@@ -1046,12 +1046,34 @@ static void paintEwDot(void *c) {
   G->fillRect(EW_DX - 6, EW_DY - 6, 13, 13, BG);
   ewDot(*(const UiState *)c);
 }
+// weatherbox: when the face comes on the total counts up and the incidents drop in one by one; after that a
+// flame-coloured glint sweeps along the header bar every few seconds.
+static uint32_t ewIntroAt = 0;
+static const uint32_t EW_INTRO_MS = 1500;
+static float ewIntro(const UiState &s, uint32_t delay, uint32_t len) {  // 0..1 progress of one intro step
+  if (!ewIntroAt || !s.ms) return 1;
+  const uint32_t t = s.ms - ewIntroAt;
+  if (t <= delay) return 0;
+  return t - delay >= len ? 1 : (t - delay) / (float)len;
+}
+static void ewHeader(const UiState &s) {
+  G->fillRect(0, 28, 240, 19, EW_ORANGE);
+  const int t = s.ms ? (int)(s.ms % 4000) : 4000;
+  if (t < 1100) {  // the glint
+    const int gx = -30 + 300 * t / 1100;
+    for (int i = -24; i <= 24; i++) {
+      const int x = gx + i;
+      if (x >= 0 && x < 240) G->drawFastVLine(x, 28, 19, mix16(EW_ORANGE, uiRgb(255, 200, 120), 12 - abs(i) / 2));
+    }
+  }
+  text(8, 33, 2, TEXT, "ENERGY WAR");
+  textR(232, 34, 1, uiRgb(255, 225, 200), "energywar.net");
+}
+static void paintEwHeader(void *c) { ewHeader(*(const UiState *)c); }
 static void paintEnergy(void *c) {
   const UiState &s = *(const UiState *)c;
   G->fillRect(0, 24, 240, 216, BG);
-  G->fillRect(0, 28, 240, 19, EW_ORANGE);
-  text(8, 33, 2, TEXT, "ENERGY WAR");
-  textR(232, 34, 1, uiRgb(255, 225, 200), "energywar.net");
+  ewHeader(s);
   const UiEnergy *e = s.energy;
   if (!e || !e->n) {
     textC(120, 100, 2, MUTED, tr("Sem dados", "No data yet", "Sin datos"));
@@ -1061,41 +1083,54 @@ static void paintEnergy(void *c) {
   }
   // the total
   const int tw = groupedNum(0, 0, 28, e->total, TEXT, BG, false);
-  groupedNum(8, 52, 28, e->total, TEXT, BG, true);
+  const float up = ewIntro(s, 0, 1100), ease = 1 - (1 - up) * (1 - up) * (1 - up);
+  groupedNum(8, 52, 28, (uint32_t)(e->total * ease + 0.5f), TEXT, BG, true);
   text(8 + tw + 8, 56, 1, MUTED, tr("incidentes", "incidents", "incidentes"));
   text(8 + tw + 8, 68, 1, MUTED, tr("registrados", "on record", "registrados"));
   // the newest five
   int y = 90;
   for (int i = 0; i < e->n && y < 230; i++) {
+    const int in = (int)(ewIntro(s, 200 + i * 180, 300) * 16);  // each row fades in after the one above
+    if (in <= 0) { y += 28; continue; }
     char l[44];
     snprintf(l, sizeof l, "%-6s %.30s", e->date[i], e->place[i]);
-    text(8, y, 1, i == 0 ? TEXT : uiRgb(215, 215, 222), l);
+    text(8, y, 1, mix16(BG, i == 0 ? TEXT : uiRgb(215, 215, 222), in), l);
     // what was hit, in its colour, then the evidence status as a dot
-    const uint16_t kc = kindColor(e->kind[i]);
+    const uint16_t kc = mix16(BG, kindColor(e->kind[i]), in);
     snprintf(l, sizeof l, "%.22s", e->kind[i]);
     text(50, y + 11, 1, kc, l);
-    G->fillCircle(44, y + 14, 2, statusColor(e->status[i]));
+    G->fillCircle(44, y + 14, 2, mix16(BG, statusColor(e->status[i]), in));
     const char *st = e->status[i] == 'D' ? tr("documentado", "documented", "documentado")
                    : e->status[i] == 'R' ? tr("relatado", "reported", "reportado")
                    : e->status[i] == 'U' ? tr("nao confirmado", "unconfirmed", "sin confirmar") : "";
     const int kx = 50 + textW(l, 1) + 6;
-    if (st[0] && kx + textW(st, 1) <= 234) text(kx, y + 11, 1, MUTED, st);
+    if (st[0] && kx + textW(st, 1) <= 234) text(kx, y + 11, 1, mix16(BG, MUTED, in), st);
     y += 28;
   }
   ewDot(s);
 }
+static void paintEnergyBody(void *c) { paintEnergy(c); }
 void themeEnergy(const UiState &s, bool full) {
   topBar(s, full);
   static uint16_t lastV = 0xFFFF;
   const uint16_t v = s.energy ? s.energy->version : 0;
+  if (full) ewIntroAt = s.ms;  // the face just came on (0 in still previews: no intro)
   if (bodyDue(s, full, 30) || v != lastV) {
     lastV = v;
     uiPaint(full, 0, 24, 240, 216, paintEnergy, (void *)&s);
     return;
   }
-  static uint32_t lastAnim = 0;  // weatherbox: a "live" dot pulses beside the newest incident
+  static uint32_t lastAnim = 0;  // weatherbox: a "live" dot pulses beside the newest incident, the header glints
   if (s.energy && s.energy->n && s.ms - lastAnim >= 100) {
     lastAnim = s.ms;
+    if (ewIntroAt && s.ms - ewIntroAt < EW_INTRO_MS + 200) {  // the intro: total and list
+      uiPaint(false, 0, 48, 240, 192, paintEnergyBody, (void *)&s);
+      return;
+    }
     uiPaint(false, EW_DX - 6, EW_DY - 6, 13, 13, paintEwDot, (void *)&s);
+    static bool glinting = true;
+    const bool g = s.ms % 4000 < 1200;
+    if (g || glinting) uiPaint(false, 0, 28, 240, 19, paintEwHeader, (void *)&s);
+    glinting = g;
   }
 }
