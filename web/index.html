@@ -132,12 +132,26 @@ nav button.on svg{stroke:var(--ac)}
  .ring{width:300px}
  #t2.on{display:block;margin-top:22px}.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
  #t2 .btn.p{width:auto;padding:13px 28px}
+ #t4.on{display:block;max-width:640px;margin-top:22px}#t4 .ftgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
  #t3.on{display:block;columns:2;column-gap:28px}.grp{break-inside:avoid;display:inline-block;width:100%}
  #sheet{align-items:center}#sheet>div{max-width:440px;border-radius:22px;animation:fade .2s}
  #toast{bottom:28px}
 }
 #t1{display:none!important}
 nav button[hidden],[hidden]{display:none!important}
+/* weatherbox: flight tracker tab */
+#t4 .fts{display:flex;gap:8px}#t4 .fts input{flex:1;width:auto;min-width:0;text-transform:uppercase;font-size:17px;letter-spacing:.5px}#t4 .fts .btn{width:auto;padding:9px 18px}
+#ftsaved{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#ftsaved span{display:inline-flex;align-items:center;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px}
+#ftsaved button{padding:5px 4px 5px 11px;font-variant-numeric:tabular-nums}#ftsaved button+button{padding:5px 9px 5px 6px;color:var(--mut)}#ftsaved span.on{border-color:var(--ac)}
+.fthead{display:flex;gap:14px;align-items:center}.fthead img{width:96px;height:64px;object-fit:cover;border-radius:10px;background:var(--bg);flex:none}
+.fthead b{display:block;font-size:24px;letter-spacing:.5px;font-variant-numeric:tabular-nums}.fthead small{display:block}
+.ftpill{display:inline-block;margin:12px 0 2px;padding:4px 11px;border-radius:999px;font-size:13px;background:var(--card2);color:var(--mut)}.ftpill.live{background:#7cc47f22;color:var(--short)}.ftpill.gnd{background:#f0a43a22;color:var(--amb)}.ftpill.emg{background:#e8664a33;color:#ff8a70}
+.ftroute{display:flex;align-items:center;gap:10px;margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--bg)}.ftroute div{flex:1;min-width:0}.ftroute div:last-child{text-align:right}
+.ftroute b{display:block;font-size:22px;letter-spacing:1px}.ftroute small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ftroute i{font-style:normal;color:var(--ac);font-size:20px}
+.ftgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.ftgrid div{padding:10px 12px;border-radius:12px;background:var(--bg)}
+.ftgrid small{display:block;font-size:12px}.ftgrid b{font-size:19px;font-variant-numeric:tabular-nums}.ftgrid em{font-style:normal;color:var(--mut);font-size:13px;margin-left:4px}
+.ftfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}.ftfoot a{color:var(--ac)}
+
 /* weatherbox: weather now and rotation by checkboxes*/
 #now{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;margin-bottom:16px}
 #now .ic{font-size:46px;line-height:1;grid-row:span 2}#now .tp{font-size:44px;font-weight:700;line-height:1}
@@ -411,12 +425,24 @@ nav button[hidden],[hidden]{display:none!important}
  </div>
  </div>
 </section>
+
+<!-- ============ FLIGHTS ============-->
+<section class="tab" id="t4">
+ <div class="card">
+  <b>Flight tracker</b>
+  <small style="display:block;margin:4px 0 12px">Type an aircraft's tail number (registration), like N628TS or G-XLEA. A flight number or an ICAO hex code works too. Live data comes straight from free ADS-B networks.</small>
+  <form class="fts" onsubmit="event.preventDefault();ftGo($('ftq').value)"><input id="ftq" type="search" maxlength="10" placeholder="e.g. G-XLEA" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn p">Track</button></form>
+  <div id="ftsaved"></div>
+ </div>
+ <div class="card" id="ftres" hidden></div>
+</section>
 </main>
 
 <nav><div>
  <button data-t="0" onclick="tab(0)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</button>
  <button data-t="1" onclick="tab(1)" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 7c0-2 1-3 3-4M9 6l3 1 3-1"/></svg>Focus</button>
  <button data-t="2" onclick="tab(2)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.5"/></svg>Album & radar</button>
+ <button data-t="4" onclick="tab(4)"><svg viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5v5.5l-2 1.5v1.5l3.5-1 3.5 1v-1.5l-2-1.5V13z"/></svg>Flights</button>
  <button data-t="3" onclick="tab(3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
 </div></nav>
 
@@ -464,7 +490,7 @@ const post=(u,b)=>fetch(u,{method:'POST',body:b});
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('v'),2200)}
 function tab(i){if(i==1)i=0;curTab=i;document.querySelectorAll('.tab').forEach((e,k)=>e.classList.toggle('on',k==i));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==i));
- try{localStorage.tab=i}catch(e){}if(i==2){files();radarLoad()}if(i==3)hooksLoad();if(i==1&&!STATS)loadStats();window.scrollTo(0,0)}
+ try{localStorage.tab=i}catch(e){}if(i==2){files();radarLoad()}if(i==3)hooksLoad();ftTab(i==4);if(i==1&&!STATS)loadStats();window.scrollTo(0,0)}
 const fkey=f=>f.pkg?'p:'+f.pkg:'t:'+f.t;  // built-in "t:N" or pack "p:id"
 const curKey=s=>s.cfg.theme==200?'p:'+s.cfg.pkg:'t:'+s.cfg.theme;
 const ANIMF=[3,8,9,10,11,12,13,14,15,16,17,18,20,21];  // weatherbox: animated faces have a GIF preview
@@ -874,6 +900,78 @@ function worldSave(k){const l=WORLD[k]||[],v=l.map(x=>[x.n,(+x.la).toFixed(4),(+
     if(k=='w')return add();
     tzLoad().then(m=>m[p.timezone]).catch(()=>null).then(tz=>tz?add(tz):toast(t('No time zone found for {0}',p.name)))};r.appendChild(b)});
   if(!r.children.length)r.textContent=t('No city found')}).catch(()=>toast(t('No internet in the browser'))),400)}});
+// ---------- weatherbox: flight tracker tab (tail number -> live ADS-B, straight from the browser) ----------
+// The clock isn't involved: the browser asks the free networks directly (adsb.fi first, then adsb.lol, then
+// airplanes.live), and adsbdb.com for the aircraft type, owner, photo and the route of the flight number.
+// While the tab is open it refreshes every 10 s (adsb.fi allows 1 request per second).
+const FTSRC=[['adsb.fi','https://opendata.adsb.fi/api/v2/'],['adsb.lol','https://api.adsb.lol/v2/'],['airplanes.live','https://api.airplanes.live/v2/']];
+const FTKIND={hex:['hex/','hex/','hex/'],reg:['registration/','reg/','reg/'],cs:['callsign/','callsign/','callsign/']};
+let FT={q:'',info:null,ac:null,src:'',route:null,rcs:'',timer:0,busy:false,err:''};
+const ftJson=(u,ms=8000)=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),ms);return _fetch(u,{signal:c.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).finally(()=>clearTimeout(k))};
+function ftSaved(){try{return JSON.parse(localStorage.ftsaved||'[]')}catch(e){return[]}}
+function ftSavedSet(l){try{localStorage.ftsaved=JSON.stringify(l.slice(0,12))}catch(e){}ftChips()}
+function ftChips(){const box=$('ftsaved');box.innerHTML='';for(const r of ftSaved()){const s=el('span'),a=el('button',null,r),x=el('button',null,'×');if(r==FT.q)s.className='on';
+ a.onclick=()=>{$('ftq').value=r;ftGo(r)};x.title=t('Remove');x.onclick=()=>ftSavedSet(ftSaved().filter(v=>v!=r));s.append(a,x);box.append(s)}}
+// what was typed: 6 hex digits = ICAO address; letters then digits (QFA12, BAW9) = flight number; anything else = registration
+function ftKind(q){if(/^[0-9A-F]{6}$/.test(q)&&!/^[A-Z]-?[A-Z]{4}$/.test(q))return'hex';if(/^[A-Z]{3}\d{1,4}[A-Z]?$/.test(q))return'cs';return'reg'}
+// asks the networks in turn; the first that answers wins. A network that answers with nothing is also an answer.
+async function ftLive(kind,v){let last='';for(let i=0;i<FTSRC.length;i++){try{const j=await ftJson(FTSRC[i][1]+FTKIND[kind][i]+encodeURIComponent(v));
+  const l=j.ac||j.aircraft||[];return{ac:l.length?l.sort((a,b)=>(a.seen||0)-(b.seen||0))[0]:null,src:FTSRC[i][0]}}catch(e){last=e}}throw last||'offline'}
+async function ftGo(q){q=String(q||'').toUpperCase().replace(/\s+/g,'').replace(/[^A-Z0-9-]/g,'');if(!q)return;$('ftq').value=q;
+ clearTimeout(FT.timer);FT={q,info:null,ac:null,src:'',route:null,rcs:'',timer:0,busy:true,err:''};ftChips();ftDraw();
+ const kind=ftKind(q);
+ // aircraft details (and its hex, which is the most reliable way to find it live); not finding them isn't an error
+ if(kind!='cs')try{const j=await ftJson('https://api.adsbdb.com/v0/aircraft/'+encodeURIComponent(q));FT.info=j.response&&j.response.aircraft||null}catch(e){}
+ if(FT.q!=q)return;await ftPoll(true)}
+async function ftPoll(first){const q=FT.q;if(!q)return;FT.busy=true;
+ try{const kind=ftKind(q),i=FT.info;let r;
+  if(i&&i.mode_s)r=await ftLive('hex',i.mode_s.toLowerCase());
+  else if(kind=='hex')r=await ftLive('hex',q.toLowerCase());
+  else if(kind=='cs')r=await ftLive('cs',q);
+  else{r=await ftLive('reg',q);  // typed without the dash (GXLEA, VHOQA): tries the 2-letter, then the 1-letter country prefix
+   if(!r.ac&&!q.includes('-')&&/^[A-Z]{4,7}$/.test(q))for(const d of[q.slice(0,2)+'-'+q.slice(2),q[0]+'-'+q.slice(1)]){const r2=await ftLive('reg',d);if(r2.ac){r=r2;break}}}
+  if(FT.q!=q)return;FT.ac=r.ac;FT.src=r.src;FT.err='';
+  // if we started from a flight number or hex and have no details yet, look them up by the hex now
+  if(r.ac&&!FT.info&&r.ac.hex)try{const j=await ftJson('https://api.adsbdb.com/v0/aircraft/'+r.ac.hex);FT.info=j.response&&j.response.aircraft||null}catch(e){}
+  const cs=r.ac&&(r.ac.flight||'').trim();
+  if(cs&&cs!=FT.rcs){FT.rcs=cs;FT.route=null;try{const j=await ftJson('https://api.adsbdb.com/v0/callsign/'+encodeURIComponent(cs));FT.route=j.response&&j.response.flightroute||null}catch(e){}}
+  if(first&&(r.ac||FT.info)){const l=ftSaved().filter(v=>v!=q);l.unshift(q);ftSavedSet(l)}
+ }catch(e){if(FT.q!=q)return;FT.err=String(e)}
+ FT.busy=false;ftDraw();clearTimeout(FT.timer);if(curTab==4)FT.timer=setTimeout(()=>ftPoll(false),10000)}
+function ftTab(on){if(on){ftChips();if(FT.q&&!FT.busy)ftPoll(false)}else clearTimeout(FT.timer)}
+const ftDir=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+function ftAgo(s){s=Math.round(s||0);return s<60?t('{0} s ago',s):s<3600?t('{0} min ago',Math.round(s/60)):t('{0} h ago',Math.round(s/3600))}
+function ftDraw(){const box=$('ftres');box.hidden=!FT.q;if(!FT.q)return;box.innerHTML='';const a=FT.ac,i=FT.info;
+ const hd=el('div','fthead'),tx=el('div');
+ if(i&&(i.url_photo_thumbnail||i.url_photo)){const im=el('img');im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>im.remove();im.src=i.url_photo_thumbnail||i.url_photo;hd.append(im)}
+ tx.append(el('b',null,(a&&a.r)||(i&&i.registration)||FT.q));
+ const ty=[i&&i.manufacturer,i&&i.type].filter(Boolean).join(' ')||(a&&(a.desc||a.t))||'';if(ty)tx.append(el('small',null,ty));
+ const own=(i&&i.registered_owner)||(a&&a.ownOp);if(own)tx.append(el('small',null,own+(i&&i.registered_owner_country_name?' · '+i.registered_owner_country_name:'')));
+ hd.append(tx);box.append(hd);
+ if(FT.busy&&!a&&!FT.err){box.append(el('div','ftpill',t('Searching...')));return}
+ if(FT.err&&!a){box.append(el('div','ftpill emg',t("Couldn't reach the flight data networks. Check the internet connection and try again in a minute.")));return}
+ if(!a){box.append(el('div','ftpill',i?t('Not flying right now (no ADS-B signal)'):t('No aircraft found with that tail number')));
+  if(!i)box.append(el('small',null,t('Check the spelling, including the dash (for example VH-OQA, G-XLEA). Aircraft that are parked or out of receiver range don\'t show up.')));return}
+ const gnd=a.alt_baro=='ground',sq=a.squawk||'',emg=/^(7500|7600|7700)$/.test(sq)||(a.emergency&&a.emergency!='none');
+ box.append(el('div','ftpill '+(emg?'emg':gnd?'gnd':'live'),(emg?t('Emergency squawk {0}',sq)+' · ':'')+(gnd?t('On the ground'):t('Flying'))+' · '+t('seen {0}',ftAgo(a.seen))));
+ const cs=(a.flight||'').trim(),ro=FT.route;
+ if(ro&&ro.origin&&ro.destination){const r=el('div','ftroute'),p=(ap)=>{const d=el('div');d.append(el('b',null,ap.iata_code||ap.icao_code||'?'),el('small',null,ap.municipality||ap.name||''));return d};
+  r.append(p(ro.origin),el('i',null,'✈'),p(ro.destination));box.append(r)}
+ const g=el('div','ftgrid'),cell=(k,v,u)=>{const d=el('div');d.append(el('small',null,t(k)));const b=el('b',null,v);d.append(b);if(u)d.append(el('em',null,u));g.append(d)};
+ const alt=gnd?null:(typeof a.alt_baro=='number'?a.alt_baro:a.alt_geom);
+ cell('Flight',cs||'—',ro&&ro.airline?ro.airline.name:'');
+ cell('Altitude',alt!=null?Math.round(alt).toLocaleString('en'):gnd?t('Ground'):'—',alt!=null?'ft':'');
+ cell('Speed',a.gs!=null?Math.round(a.gs):'—',a.gs!=null?'kt · '+Math.round(a.gs*1.852)+' km/h':'');
+ cell('Heading',a.track!=null?Math.round(a.track)+'°':'—',a.track!=null?ftDir(a.track):'');
+ const vr=a.baro_rate!=null?a.baro_rate:a.geom_rate;cell('Climb',vr!=null?(vr>0?'+':'')+Math.round(vr).toLocaleString('en'):'—',vr!=null?(Math.abs(vr)<100?t('ft/min · level'):'ft/min'):'');
+ cell('Squawk',sq||'—','');
+ if(a.lat!=null){const c=st?st.cfg:{},d=(c.lat||c.lon)?kmTo(c.lat,c.lon,a.lat,a.lon):null;
+  cell('Position',a.lat.toFixed(2)+', '+a.lon.toFixed(2),d!=null?t('{0} km away',Math.round(d).toLocaleString('en')):'')}
+ cell('Aircraft',a.t||(i&&i.icao_type)||'—',a.hex?a.hex.toUpperCase():'');
+ box.append(g);
+ const f=el('div','ftfoot'),m=el('a',null,t('Open on the live map'));m.href='https://globe.adsb.fi/?icao='+encodeURIComponent(a.hex||'');m.target='_blank';m.rel='noopener';
+ f.append(el('small',null,t('Data: {0} · route and details: adsbdb · updates every 10 s',FT.src)),m);box.append(f)}
+ftChips();
 // ---------- weatherbox: drone for the Drone fly check face (/api/drone) ----------
 const DLIM=[[25,25],[20,24],[36,36],[30,40],[15,20]];
 function droneLim(){const id=+$('dsel').value,l=id<5?DLIM[id]:[$('dwind').value,$('dgust').value];$('dcus').hidden=id!=5;$('dlim').textContent=t('Limits: {0} km/h wind, {1} km/h gusts',l[0],l[1])}
