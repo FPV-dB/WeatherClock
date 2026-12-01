@@ -418,14 +418,43 @@ void themeUmbrella(const UiState &s, bool full) {
 
 // ---------- Air & UV ----------
 // UV index with its level, a coloured 11-step scale and today's peak; below, PM2.5, PM10 and the air quality index.
-static void airCard(int x, const char *label, uint16_t v10, uint8_t level, bool known, const char *unit) {
-  const int y = 140, w = 70, h = 92, cx = x + w / 2;
+// weatherbox: each card has a little life of its own behind the number: dust drifts up in PM2.5 (fine) and
+// PM10 (coarse), and air streams across the index; more of it the worse the level. kind 0 none, 1 fine, 2 coarse, 3 air.
+static const int AC_Y = 140, AC_W = 70, AC_H = 92;
+static void airMotes(const UiState &s, int x, int kind, uint8_t level, uint16_t c) {
+  if (!kind || !s.ms) return;
+  const int n = (kind == 3 ? 4 : 6) + 3 * (level > 4 ? 4 : level);
+  const uint16_t col = mix16(CARD, c, 9);
+  for (int i = 0; i < n; i++) {
+    const uint32_t seed = i * 2654435761u;
+    if (kind == 3) {  // streaks of air flowing left to right at different speeds and heights
+      const int span = AC_W + 24, sp = 18 + (int)(seed >> 27);  // px per second
+      const int px = (int)((s.ms * sp / 1000 + (seed >> 8) % span) % span) - 12;
+      const int py = AC_Y + 14 + (int)((seed >> 16) % (AC_H - 24));
+      const int len = 6 + (int)((seed >> 20) % 7);
+      int a = x + px, b = a + len;
+      if (a < x + 4) a = x + 4;
+      if (b > x + AC_W - 5) b = x + AC_W - 5;
+      if (b > a) G->drawFastHLine(a, py, b - a, col);
+      continue;
+    }
+    const int sp = 6 + (int)((seed >> 27) % 8), span = AC_H - 14;  // rises a few px per second, wraps round
+    const int py = AC_Y + AC_H - 8 - (int)((s.ms * sp / 1000 + (seed >> 8) % span) % span);
+    const float wob = sinf(s.ms * 0.0013f + i * 1.7f) * 3;
+    const int px = x + 8 + (int)((seed >> 16) % (AC_W - 18)) + (int)wob;
+    const int sz = kind == 2 ? 3 : 2;
+    G->fillRect(px, py, sz, sz, col);
+  }
+}
+static void airCard(const UiState &s, int x, const char *label, uint16_t v10, uint8_t level, bool known, const char *unit, int kind) {
+  const int y = AC_Y, w = AC_W, h = AC_H, cx = x + w / 2;
   G->fillRoundRect(x, y, w, h, 12, CARD);
+  const uint16_t c = known ? levelColor(level) : MUTED;
+  if (known) airMotes(s, x, kind, level, c);
   textC(cx, y + 8, 1, MUTED, label);
   char v[8];
   if (!known) snprintf(v, sizeof v, "--");
   else snprintf(v, sizeof v, "%u", (unsigned)((v10 + 5) / 10));
-  const uint16_t c = known ? levelColor(level) : MUTED;
   const int vh = 30, vw = vecWidth(VF_OUTFIT, v, vh);
   vecText(VF_OUTFIT, cx - vw / 2, y + 22, vh, v, c, CARD);
   textC(cx, y + 58, 1, MUTED, unit);
@@ -451,9 +480,16 @@ static void paintSun(void *c) {
   G->fillRect(SUN_X - 13, SUN_Y - 13, 27, 27, CARD);
   uvSun(s, s.wx.uv10 != 255 ? uvColor(s.wx.uv10) : SUN);
 }
+static uint32_t uvIntroAt = 0;  // weatherbox: when the face came on, the scale fills up step by step to today's UV
+static const uint32_t UV_INTRO_MS = 1300;
 static void uvScale(const UiState &s) {
   const bool uvOk = s.wx.uv10 != 255;
-  const int uv = uvOk ? (s.wx.uv10 + 5) / 10 : 0;
+  int uv = uvOk ? (s.wx.uv10 + 5) / 10 : 0;
+  if (uvIntroAt && s.ms - uvIntroAt < UV_INTRO_MS) {
+    const float u = 1 - (s.ms - uvIntroAt) / (float)UV_INTRO_MS;
+    uv = 1 + (int)((uv > 11 ? 11 : uv) * (1 - u * u) - 0.001f);
+    if (uv < 1) uv = 1;
+  }
   const uint32_t t = s.ms ? s.ms : 0;
   const int ph = (int)(t / 90 % 16), wave = ph < 8 ? ph : 16 - ph;  // 0..8..0, about 1.4 s
   for (int i = 1; i <= 11; i++) {
@@ -472,6 +508,19 @@ static void paintScale(void *c) {
   const UiState &s = *(const UiState *)c;
   G->fillRect(14, SC_Y, 214, SC_H, CARD);
   uvScale(s);
+}
+
+static void airCards(const UiState &s, int only = -1) {
+  if (only < 0 || only == 0) airCard(s, 8, "PM2.5", s.wx.pm25, pmLevel(s.wx.pm25, true), s.wx.pm25 != 0xFFFF, "ug/m3", 1);
+  if (only < 0 || only == 1) airCard(s, 85, "PM10", s.wx.pm10, pmLevel(s.wx.pm10, false), s.wx.pm10 != 0xFFFF, "ug/m3", 2);
+  const bool aqOk = s.wx.aqi != 0xFFFF;
+  const uint8_t aql = !aqOk ? 0 : s.wx.aqi <= 50 ? 0 : s.wx.aqi <= 100 ? 1 : s.wx.aqi <= 150 ? 2 : s.wx.aqi <= 200 ? 3 : 4;
+  if (only < 0 || only == 2) airCard(s, 162, tr("INDICE AR", "AIR INDEX", "INDICE AIRE"), aqOk ? s.wx.aqi * 10 : 0, aql, aqOk, "US AQI", 3);
+}
+static void paintCards(void *c) {
+  const UiState &s = *(const UiState *)c;
+  G->fillRect(0, AC_Y, 240, AC_H, BG);
+  airCards(s);
 }
 
 static void paintAir(void *c) {
@@ -499,24 +548,24 @@ static void paintAir(void *c) {
   }
   uvScale(s);
   // particles and the index
-  airCard(8, "PM2.5", s.wx.pm25, pmLevel(s.wx.pm25, true), s.wx.pm25 != 0xFFFF, "ug/m3");
-  airCard(85, "PM10", s.wx.pm10, pmLevel(s.wx.pm10, false), s.wx.pm10 != 0xFFFF, "ug/m3");
-  const bool aqOk = s.wx.aqi != 0xFFFF;
-  const uint8_t aql = !aqOk ? 0 : s.wx.aqi <= 50 ? 0 : s.wx.aqi <= 100 ? 1 : s.wx.aqi <= 150 ? 2 : s.wx.aqi <= 200 ? 3 : 4;
-  airCard(162, tr("INDICE AR", "AIR INDEX", "INDICE AIRE"), aqOk ? s.wx.aqi * 10 : 0, aql, aqOk, "US AQI");
+  airCards(s);
 }
-
 void themeAir(const UiState &s, bool full) {
   topBar(s, full);
+  if (full) uvIntroAt = s.ms;  // the face just came on (0 in still previews: no sweep)
   if (bodyDue(s, full, 15)) {
     uiPaint(full, 0, 24, 240, 216, paintAir, (void *)&s);
     return;
   }
-  static uint32_t lastAnim = 0;  // weatherbox: only the sun and the scale move, ~10 frames per second
+  static uint32_t lastAnim = 0, lastCards = 0;  // weatherbox: the sun and the scale ~10 frames a second
   if (s.weatherOn && s.wx.ok && s.ms - lastAnim >= 90) {
     lastAnim = s.ms;
     uiPaint(false, SUN_X - 13, SUN_Y - 13, 27, 27, paintSun, (void *)&s);
     if (s.wx.uv10 != 255) uiPaint(false, 14, SC_Y, 214, SC_H, paintScale, (void *)&s);
+  }
+  if (s.weatherOn && s.wx.ok && s.ms - lastCards >= 150) {  // the cards' dust and air ~7 frames a second
+    lastCards = s.ms;
+    uiPaint(false, 0, AC_Y, 240, AC_H, paintCards, (void *)&s);
   }
 }
 
