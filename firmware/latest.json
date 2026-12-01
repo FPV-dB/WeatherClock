@@ -1,23 +1,23 @@
 {
-  "version": "2.0.22",
-  "date": "2026-11-27",
+  "version": "2.0.23",
+  "date": "2026-12-02",
   "file": "weatherclock.bin",
-  "size": 645040,
+  "size": 645136,
   "gz": "weatherclock.bin.gz",
-  "gzsize": 464141,
-  "sig": "Ub2gZjJTlmObro1wG2Qf1WOCVNiwkS2zmGPkpDXDUZ95/R3mCQDiyHihl9IzcReTvddKawBpLOwNoJMQ/A03rLphv/TFCJouDZCvJqNH4wOqO3DPx7tOQXXopAqVyzDMWBGkw43/eJ3mZUdyHZmdgkmxCePfcdoSKyhdBSv3e3b6UtCmGk/i6BaQ3PiojiMHI9ujnW37d08YNAuFELqf3bivy8tOQVr0gqIDw96N+3ohvoKQs5RcvWFmzpn1eC8NKfGA3gCEMmNA8lQNtOkCZSGskVKY6sPvbel24dS//jViow//kNtNB4JbI0y1Km3s2wGH5c8rucr/vT8vTTUPoQ==",
-  "gzsig": "EBMnsPHo4qFPJS6vXRbTN4+tXU1yRVM6jC+7w0x+qDwp7ZThnoL+1WlgXAq4lHICek1fLCTC7OTavIZVVm9ne/mQYGxLtkoauf+AxzwRZP3All5Y9MwoJnfUZUY6K/X7yjuhPuVqQbG5ioRuN/1/oVHoVnSg3e0a0T0eUxyWBkO+Cb8kwRXKcBr/vIQYYaoIlFnAqBxHW5gbPup64LSp0/BxRomZJmNmGxznG0sgoUivQnJwUYueLLpV6cL+8wrqR/HJOsKY1c2Y+SM+C1fLDXxg43NG5NR1ds3j1ZJV+W/d1z1rpJ47K7XXavPZHQgJ5rPcBuOJIPtv9UjPIA+w4Q==",
-  "panel": "panel-0fb9ee58a136b5dd3b552b6c.html.gz",
-  "psri": "sha256-D7nuWKE2td07VStsWhE/acjgP8vGKJ1uGcVYOGTfSHg=",
+  "gzsize": 464186,
+  "sig": "QzduyOJuHDxEbf+v5ra4JmUhpzdTvp3oooFnEV45My2cyBmuqFJfYcMVZz2CJ+RfIGXeQAcPmL30tnFdwE9x3pGQhZ8IG9lGMcPoksZerQyx60GMGeTd9Dx/9hoSqPmRYBxMyabVKL2NL5jcyrZoz/n8YqlAUF3k4youHkDMuGb54UynXnkaEW+F9mbOSfbTSevoBMEoval8BrWEwdNTTwVBi9cH26uKjzlfeJ9aDNg83IXYTwPGzlEZ/h3AIOxbcxjYZgSSgElB9EIbSmJ2ovdZKpWETMo07hEWNeiNvY90xGjrL70T3V697e8d6tshm+CwewZzTnuQPXlcRFPQ0Q==",
+  "gzsig": "PI+e1koqDR6TeJS6oddgveJ3fjPOUW8tICXwUN12Q+cZ4Xa9AiUuV1xPgIO8VeIoBGwn+adCAhix5W8vYS1/dD0w5Cg8eYNl1mNT1MjXviX86g9za1PTZtMocG9CgI84bgXNpK59M8CV3hJYdXWM6W3b3De5w39rbmCUIEkE9SULR49+7ZuwgyXnuIJawqfjhl8TKLIC2vfHbdlLVaxxueCN08Hcz9a0ziCzbhDNGcstmzwzKxT+gVcvtSSZQiFLwWf04YegOE6HM2YQJG0uve00jWdrrQVRIxPhkX0v3EQ5rsP4dwJ8xemZ2iRec0L9mqquYkpuUgjvBmci8/Pb7Q==",
+  "panel": "panel-e8a03c276ddc40f5b57ed422.html.gz",
+  "psri": "sha256-6KA8J23cQPW1ftQiXOfBW2Dl7s9PwUy0xqnYNVvWBc4=",
   "notes": {
     "en": [
-      "News face: each feed named in the header, in its own colour"
+      "Flights tab, Lightning and drone updates"
     ],
     "pt": [
-      "News face: each feed named in the header, in its own colour"
+      "Flights tab, Lightning and drone updates"
     ],
     "es": [
-      "News face: each feed named in the header, in its own colour"
+      "Flights tab, Lightning and drone updates"
     ]
   }
 }
