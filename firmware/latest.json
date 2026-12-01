@@ -1,23 +1,23 @@
 {
-  "version": "2.0.23",
+  "version": "2.0.24",
   "date": "2026-12-02",
   "file": "weatherclock.bin",
-  "size": 645136,
+  "size": 646256,
   "gz": "weatherclock.bin.gz",
-  "gzsize": 464186,
-  "sig": "QzduyOJuHDxEbf+v5ra4JmUhpzdTvp3oooFnEV45My2cyBmuqFJfYcMVZz2CJ+RfIGXeQAcPmL30tnFdwE9x3pGQhZ8IG9lGMcPoksZerQyx60GMGeTd9Dx/9hoSqPmRYBxMyabVKL2NL5jcyrZoz/n8YqlAUF3k4youHkDMuGb54UynXnkaEW+F9mbOSfbTSevoBMEoval8BrWEwdNTTwVBi9cH26uKjzlfeJ9aDNg83IXYTwPGzlEZ/h3AIOxbcxjYZgSSgElB9EIbSmJ2ovdZKpWETMo07hEWNeiNvY90xGjrL70T3V697e8d6tshm+CwewZzTnuQPXlcRFPQ0Q==",
-  "gzsig": "PI+e1koqDR6TeJS6oddgveJ3fjPOUW8tICXwUN12Q+cZ4Xa9AiUuV1xPgIO8VeIoBGwn+adCAhix5W8vYS1/dD0w5Cg8eYNl1mNT1MjXviX86g9za1PTZtMocG9CgI84bgXNpK59M8CV3hJYdXWM6W3b3De5w39rbmCUIEkE9SULR49+7ZuwgyXnuIJawqfjhl8TKLIC2vfHbdlLVaxxueCN08Hcz9a0ziCzbhDNGcstmzwzKxT+gVcvtSSZQiFLwWf04YegOE6HM2YQJG0uve00jWdrrQVRIxPhkX0v3EQ5rsP4dwJ8xemZ2iRec0L9mqquYkpuUgjvBmci8/Pb7Q==",
+  "gzsize": 465179,
+  "sig": "KWmxQeJMnC0aSLLRHyJtmJDQlPV6IvJsc1m/BKl9eSC9kbsvDpyCWezRfsqgoYJcVkmG1YppI39Y4oZIxu4PX0cEgvVyEwK/HZyNSNqojf+DNwL7Sc6f2EGyWv0qBcL8T9rMmALLe2vR6kMjAGp7miG1LAjlOgT8ac+hyQOOkRlc6bdvi5VSLFpx1xQ10HY0Yslg7oKbBTL7aCgg/KWhAnMk20D9REQekFGDt176G5rJxwtYpNuU+1RgNamptTHxR5lV83MLU2wMnfIyJtuE+vi15CPFD9PlIyaLNX2QjuaHAEQGlfUDuClXrDPWi4J4jiFd6GGOXGUXqRT+sSR7sA==",
+  "gzsig": "qLGbDvpEfoQ6NwaLCWmtJysmVQwK/FQAYPEJhwFtpLYB4PNhwYfaxyb0azPM+FU/1gXTJU8N1x3kv/KiziX6FaCv1dnJeWNzqGJTdXSQ41yG7aDLwgt7TWCCHyCiSWvx9S6qRdiKbaht1LKtO7eCEIhY694GwnrEqylxlpFg/qCqROY1lJB5vHubZDWVKcX1YTn7+rUFi9iEAEj7J3vI1gEClTpTKehZ5oDwXg14FpxDrpeQU2Jo6tn5V1QWogN+H2toPVZu1PxCy7pvzHZA5IAj1ikaES3zIzaVjABYttHXIokDzOBRk3dsfgbSgd+DTRCtFFpNupW1CH/WnD6Mlw==",
   "panel": "panel-e8a03c276ddc40f5b57ed422.html.gz",
   "psri": "sha256-6KA8J23cQPW1ftQiXOfBW2Dl7s9PwUy0xqnYNVvWBc4=",
   "notes": {
     "en": [
-      "Flights tab, Lightning and drone updates"
+      "Animated Moon face"
     ],
     "pt": [
-      "Flights tab, Lightning and drone updates"
+      "Animated Moon face"
     ],
     "es": [
-      "Flights tab, Lightning and drone updates"
+      "Animated Moon face"
     ]
   }
 }
