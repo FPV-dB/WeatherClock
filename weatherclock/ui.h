@@ -137,6 +137,17 @@ struct UiAirSensor {
   uint16_t version;
 };
 
+// weatherbox: when the indoor air needs attention, a short instruction for the screen (nullptr = all good).
+// Same rules as the Air Sensor's page: stale air (CO2), fumes (VOC), poor air quality, too humid.
+// IAQ and VOC only count once the sensor has started to learn the room (accuracy 1 or more).
+inline const char *uiAirAlert(const UiAirSensor &a) {
+  if (a.co2 >= 1200) return "OPEN A WINDOW";
+  if (a.acc >= 1 && a.voc100 >= 300) return "FUMES: VENTILATE";
+  if (a.acc >= 1 && a.iaq > 150) return "POOR AIR: VENTILATE";
+  if (a.h > 75) return "TOO HUMID";
+  return nullptr;
+}
+
 // weatherbox: World clock and World weather faces. The cities are picked in the panel (/api/world);
 // the clock works out each city's UTC offset from its POSIX time zone, and fetches the weather itself
 // from Open-Meteo (one request for all the cities).

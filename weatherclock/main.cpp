@@ -1360,6 +1360,31 @@ static void airFailed(const char *why) {
   airNext = millis() + (airFails < 5 ? 2UL : 10UL) * 60000UL;  // tries every 2 min, then every 10 min
 }
 
+// When the air needs attention (uiAirAlert: stale, fumes, poor or too humid), the Indoor air face pops up for
+// 20 seconds, like the Rain face does for rain on the way. Again every 30 minutes while it lasts; not at night
+// (22:00 to 07:00) and not during a focus session. Back to normal for 10 minutes ends the episode.
+extern uint32_t viewUntil;
+uint32_t airAlertAt = 0;   // millis() of the last pop-up (0 = none in this episode)
+uint32_t airClearSince = 0;
+static void airAlertCheck() {
+  if (!uiAirAlert(airSensor)) {
+    if (!airClearSince) airClearSince = millis() | 1;
+    if (millis() - airClearSince >= 10UL * 60000UL) airAlertAt = 0;
+    return;
+  }
+  airClearSince = 0;
+  if (airAlertAt && millis() - airAlertAt < 30UL * 60000UL) return;
+  if (!timeValid() || phase != IDLE || previewActive()) return;
+  const time_t now = time(nullptr);
+  struct tm lt;
+  localtime_r(&now, &lt);
+  if (lt.tm_hour >= 22 || lt.tm_hour < 7) return;
+  airAlertAt = millis() | 1;
+  previewTheme = THEME_AIR_SENSOR;
+  previewUntil = millis() + 20000;
+  viewUntil = millis() + 20000;
+}
+
 static void fetchAir() {
   WiFiClient client;
   String url;
@@ -1401,6 +1426,7 @@ static void fetchAir() {
   a.version = airSensor.version + 1;
   airSensor = a;
   airState = "ok";
+  airAlertCheck();
 }
 
 void airLoop() {
