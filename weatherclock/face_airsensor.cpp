@@ -249,15 +249,30 @@ static void liveDot(const UiState &s) {
   if (s.air) G->fillCircle(x, y, 4, mix16(BG, on, 3 + k / 4));
   G->fillCircle(x, y, 2, on);
 }
+// the line under the time: "INDOOR AIR" with the live dot, or, when the air needs attention, what to do
+// in a red pill that flashes (half a second on, half a second dim)
+static void paintLabel(const UiState &s) {
+  G->fillRect(0, 32, 240, 14, BG);
+  const char *al = s.air ? uiAirAlert(*s.air) : nullptr;
+  if (!al) {
+    textC(120, 35, 1, MUTED, "INDOOR AIR");
+    liveDot(s);
+    return;
+  }
+  const bool on = !airMs || airMs / 500 % 2 == 0;
+  const int w = textW(al, 1) + 16;
+  G->fillRoundRect(120 - w / 2, 32, w, 13, 6, on ? AIR_BAD : mix16(BG, AIR_BAD, 5));
+  textC(120, 35, 1, on ? TEXT : AIR_BAD, al);
+}
 static void paintHead(void *c) {
   const UiState &s = *(const UiState *)c;
   G->fillRect(0, 0, 240, 46, BG);
   char hm[8] = "--:--";
   if (s.timeOk) snprintf(hm, sizeof hm, "%02d:%02d", displayHour(s), s.now.tm_min);
   vecText(VF_OUTFIT, 120 - vecWidth(VF_OUTFIT, hm, 30) / 2, 1, 30, hm, s.accent, BG);
-  textC(120, 35, 1, MUTED, "INDOOR AIR");
-  liveDot(s);
+  paintLabel(s);
 }
+static void paintLabelCb(void *c) { paintLabel(*(const UiState *)c); }
 static void paintDot(void *c) { liveDot(*(const UiState *)c); }
 
 static void paintBody(void *c) {
@@ -292,12 +307,19 @@ void themeAirSensor(const UiState &s, bool full) {
   airMs = s.ms;
   if (full) airIntroAt = s.ms;  // the face just came on (0 in still previews: no sweep)
   const bool body = full || v != lastV || had != lastHad || s.fahr != lastFahr;
-  if (full || minute != lastMinute) uiPaint(full, 0, 0, 240, 46, paintHead, (void *)&s);
+  if (full || minute != lastMinute || body) uiPaint(full, 0, 0, 240, 46, paintHead, (void *)&s);
   if (body) uiPaint(full, 0, 46, 240, 194, paintBody, (void *)&s);
   static uint32_t lastAnim = 0;
   if (!body && s.ms - lastAnim >= 90) {  // ~11 frames a second, only the parts that move
     lastAnim = s.ms;
-    uiPaint(false, DOT_X - 5, DOT_Y - 5, 11, 11, paintDot, (void *)&s);
+    if (s.air && uiAirAlert(*s.air)) {  // the warning pill flashes
+      static bool lastOn = false;
+      const bool on = s.ms / 500 % 2 == 0;
+      if (on != lastOn) uiPaint(false, 0, 32, 240, 14, paintLabelCb, (void *)&s);
+      lastOn = on;
+    } else {
+      uiPaint(false, DOT_X - 5, DOT_Y - 5, 11, 11, paintDot, (void *)&s);
+    }
     if (s.air) {
       const uint32_t t = (s.ms + 600) % AIR_SPARK_EVERY;
       static bool sparkWas = false;

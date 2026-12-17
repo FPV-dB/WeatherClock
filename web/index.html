@@ -147,6 +147,8 @@ nav button[hidden],[hidden]{display:none!important}
 #aqlive{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:7px;vertical-align:1px}#aqlive.on{background:#3ecf7a;animation:aqp 2s ease-in-out infinite}
 @keyframes aqp{50%{box-shadow:0 0 0 5px #3ecf7a30}}
 #t5 .ftgrid .bar{padding:0;margin-top:8px;border-radius:3px;background:var(--line)}#t5 .ftgrid .bar i{width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}#t5 .ftgrid em.tr{margin-left:6px}
+#aqtip{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg);border-left:4px solid #3ecf7a;font-size:14px}#aqtip b{display:block;font-size:15px;margin-bottom:2px}#aqtip span{color:var(--mut)}
+#aqtip.warn{border-left-color:var(--amb)}#aqtip.bad{border-left-color:#ff4b3c;background:#2a1411}
 #t5 .aqhost{display:flex;gap:8px;margin-top:8px}#t5 .aqhost input{flex:1;width:auto;min-width:0}#t5 .aqhost .btn{width:auto;padding:9px 18px}
 /* weatherbox: flight tracker tab */
 #t4 .fts{display:flex;gap:8px}#t4 .fts input{flex:1;width:auto;min-width:0;text-transform:uppercase;font-size:17px;letter-spacing:.5px}#t4 .fts .btn{width:auto;padding:9px 18px}
@@ -456,6 +458,7 @@ nav button[hidden],[hidden]{display:none!important}
     <text class="aqsub" x="60" y="42" text-anchor="middle">IAQ</text><text class="aqmid" id="aqn" x="60" y="74" text-anchor="middle">--</text></svg>
    <div><div id="aqband">No data yet</div><div id="aqnote">Air quality index, 0 to 500. Lower is better.</div></div>
   </div>
+  <div id="aqtip" hidden></div>
   <div class="ftgrid" id="aqgrid"></div>
  </div>
  <div class="card">
@@ -1007,6 +1010,18 @@ ftChips();
 let AQT=0;
 const aqCol=v=>v<=50?'#3ecf7a':v<=100?'#b4dc3c':v<=150?'#ffcd32':v<=200?'#ff8c28':v<=250?'#ff4b3c':'#be5aff';
 const aqBand=v=>v<=50?'Excellent':v<=100?'Good':v<=150?'Fair':v<=200?'Moderate':v<=250?'Poor':v<=350?'Very poor':'Extreme';
+// what to do, in plain words: [level 0 good / 1 worth fixing / 2 act now, title, advice] (same rules as the sensor's page)
+function aqAdvice(j){const c=j.acc>0;
+ if(j.co2>=1500)return[2,'The air is stale. Open a window now','CO2 is very high. 5 to 10 minutes of fresh air brings it down fast, even in winter.'];
+ if(c&&j.voc>=3)return[2,'Strong fumes in the air','Look for the source (cooking, cleaning sprays, paint, candles) and open windows on two sides.'];
+ if(c&&j.iaq>200)return[2,'Air quality is poor','Open a window for 10 minutes and run the kitchen or bathroom fan.'];
+ if(j.co2>=1000)return[1,'Getting stuffy','Air the room out for 10 minutes, or leave a window or door open.'];
+ if(c&&j.voc>=1)return[1,'A few fumes in the air','Usually cooking, cleaning products or perfume. Run the range hood or open a window.'];
+ if(c&&j.iaq>150)return[1,'Air could be fresher','Open a window for a while and look for smells or smoke.'];
+ if(j.h>70)return[j.h>80?2:1,'Too humid','Run the bathroom fan, use a dehumidifier or the air-con dry mode, and dry washing outside.'];
+ if(j.h>60)return[1,'A bit humid','Run exhaust fans when cooking and showering.'];
+ if(j.h<25)return[1,'The air is very dry','A humidifier, indoor plants or a bowl of water near a heater help.'];
+ return[0,c?'The air is good. Nothing to do':'Looking good so far',c?'Keep airing the house out for a few minutes once or twice a day.':'The sensor is still learning your room. The air quality score settles over the next hours.']}
 function aqTab(on){clearTimeout(AQT);if(on)aqLoad(true)}
 function aqLoad(first){clearTimeout(AQT);fetch('/api/airsensor').then(r=>r.json()).then(j=>{aqDraw(j,first);AQT=setTimeout(aqLoad,30000)}).catch(()=>{AQT=setTimeout(aqLoad,30000)})}
 function aqDraw(j,first){
@@ -1020,6 +1035,7 @@ function aqDraw(j,first){
  $('aqn').textContent=has?j.iaq:'--';
  const b=$('aqband');b.textContent=t(!has?'No data yet':cal?'Calibrating':aqBand(j.iaq));b.style.color=!has?'':cal?'var(--amb)':aqCol(j.iaq);
  $('aqnote').textContent=t(cal?'The sensor learns your room for the first few minutes (up to a day for full accuracy).':'Air quality index, 0 to 500. Lower is better.');
+ const tip=$('aqtip');tip.hidden=!has;if(has){const L=aqAdvice(j);tip.className=L[0]==2?'bad':L[0]==1?'warn':'';tip.innerHTML='';tip.append(el('b',null,t(L[1])),el('span',null,t(L[2])))}
  const g=$('aqgrid');g.innerHTML='';if(!has)return;
  const F=st&&st.cfg&&st.cfg.fahr,tc=v=>(F?v*9/5+32:v).toFixed(1),deg=F?'°F':'°C';
  const cell=(k,v,u,bar,col,word)=>{const d=el('div');d.append(el('small',null,t(k)));const x=el('b',null,v);d.append(x);if(u)d.append(el('em',null,u));
