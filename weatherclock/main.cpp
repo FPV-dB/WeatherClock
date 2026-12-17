@@ -1352,6 +1352,7 @@ void weatherLoop() {
 }
 
 // ---------- weatherbox: Indoor air (BME680 Air Sensor) ----------
+extern bool fsOk;
 static void airFailed(const char *why) {
   airState = why;
   airIp = IPAddress();  // look for it again next time (its address may have changed)
