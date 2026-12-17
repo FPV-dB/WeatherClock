@@ -132,13 +132,22 @@ nav button.on svg{stroke:var(--ac)}
  .ring{width:300px}
  #t2.on{display:block;margin-top:22px}.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
  #t2 .btn.p{width:auto;padding:13px 28px}
- #t4.on{display:block;max-width:640px;margin-top:22px}#t4 .ftgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #t4.on,#t5.on{display:block;max-width:640px;margin-top:22px}#t4 .ftgrid,#t5 .ftgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
  #t3.on{display:block;columns:2;column-gap:28px}.grp{break-inside:avoid;display:inline-block;width:100%}
  #sheet{align-items:center}#sheet>div{max-width:440px;border-radius:22px;animation:fade .2s}
  #toast{bottom:28px}
 }
 #t1{display:none!important}
 nav button[hidden],[hidden]{display:none!important}
+/* weatherbox: Sensor tab (BME680 Air Sensor) */
+#t5 .aqtop{display:flex;align-items:center;gap:18px;margin-top:10px}#t5 .aqtop svg{width:132px;height:132px;flex:none}
+#t5 .aqtop circle{fill:none;stroke-width:10;stroke-linecap:round}#aqtrk{stroke:var(--card2)}#aqarc{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1),stroke .6s}
+#t5 .aqmid{font:700 34px/1 system-ui,sans-serif;fill:var(--fg)}#t5 .aqsub{font-size:11px;letter-spacing:2px;fill:var(--mut)}
+#aqband{font-family:var(--serif);font-style:italic;font-size:24px}#aqnote{color:var(--mut);font-size:13px;margin-top:4px}
+#aqlive{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:7px;vertical-align:1px}#aqlive.on{background:#3ecf7a;animation:aqp 2s ease-in-out infinite}
+@keyframes aqp{50%{box-shadow:0 0 0 5px #3ecf7a30}}
+#t5 .ftgrid .bar{padding:0;margin-top:8px;border-radius:3px;background:var(--line)}#t5 .ftgrid .bar i{width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}#t5 .ftgrid em.tr{margin-left:6px}
+#t5 .aqhost{display:flex;gap:8px;margin-top:8px}#t5 .aqhost input{flex:1;width:auto;min-width:0}#t5 .aqhost .btn{width:auto;padding:9px 18px}
 /* weatherbox: flight tracker tab */
 #t4 .fts{display:flex;gap:8px}#t4 .fts input{flex:1;width:auto;min-width:0;text-transform:uppercase;font-size:17px;letter-spacing:.5px}#t4 .fts .btn{width:auto;padding:9px 18px}
 #ftsaved{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#ftsaved span{display:inline-flex;align-items:center;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px}
@@ -436,6 +445,27 @@ nav button[hidden],[hidden]{display:none!important}
  </div>
  <div class="card" id="ftres" hidden></div>
 </section>
+
+<!-- ============ SENSOR (weatherbox: BME680 Air Sensor) ============-->
+<section class="tab" id="t5">
+ <div class="card">
+  <b><span id="aqlive"></span>Indoor air</b>
+  <small id="aqage" style="display:block;margin-top:2px">From the BME680 Air Sensor on your Wi-Fi</small>
+  <div class="aqtop">
+   <svg viewBox="0 0 120 120"><circle id="aqtrk" cx="60" cy="60" r="48" stroke-dasharray="226.2 301.6" transform="rotate(135 60 60)"/><circle id="aqarc" cx="60" cy="60" r="48" stroke-dasharray="0 301.6" transform="rotate(135 60 60)"/>
+    <text class="aqsub" x="60" y="42" text-anchor="middle">IAQ</text><text class="aqmid" id="aqn" x="60" y="74" text-anchor="middle">--</text></svg>
+   <div><div id="aqband">No data yet</div><div id="aqnote">Air quality index, 0 to 500. Lower is better.</div></div>
+  </div>
+  <div class="ftgrid" id="aqgrid"></div>
+ </div>
+ <div class="card">
+  <b>Sensor address</b>
+  <small style="display:block;margin:4px 0 0">The clock reads the sensor itself every minute. Leave airsensor.local unless you renamed it. An IP address works too. Type off if you have no sensor.</small>
+  <form class="aqhost" onsubmit="event.preventDefault();aqSave()"><input id="aqh" maxlength="39" placeholder="airsensor.local" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn p">Save</button></form>
+  <small id="aqst" style="display:block;margin-top:8px"></small>
+  <a id="aqopen" class="btn" style="display:block;text-align:center;margin-top:10px;text-decoration:none;color:inherit" target="_blank" rel="noopener">Open the sensor's page (24-hour charts)</a>
+ </div>
+</section>
 </main>
 
 <nav><div>
@@ -443,6 +473,7 @@ nav button[hidden],[hidden]{display:none!important}
  <button data-t="1" onclick="tab(1)" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 7c0-2 1-3 3-4M9 6l3 1 3-1"/></svg>Focus</button>
  <button data-t="2" onclick="tab(2)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.5"/></svg>Album & radar</button>
  <button data-t="4" onclick="tab(4)"><svg viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5v5.5l-2 1.5v1.5l3.5-1 3.5 1v-1.5l-2-1.5V13z"/></svg>Flights</button>
+ <button data-t="5" onclick="tab(5)"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg>Sensor</button>
  <button data-t="3" onclick="tab(3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
 </div></nav>
 
@@ -490,10 +521,10 @@ const post=(u,b)=>fetch(u,{method:'POST',body:b});
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('v'),2200)}
 function tab(i){if(i==1)i=0;curTab=i;document.querySelectorAll('.tab').forEach((e,k)=>e.classList.toggle('on',k==i));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==i));
- try{localStorage.tab=i}catch(e){}if(i==2){files();radarLoad()}if(i==3)hooksLoad();ftTab(i==4);if(i==1&&!STATS)loadStats();window.scrollTo(0,0)}
+ try{localStorage.tab=i}catch(e){}if(i==2){files();radarLoad()}if(i==3)hooksLoad();ftTab(i==4);aqTab(i==5);if(i==1&&!STATS)loadStats();window.scrollTo(0,0)}
 const fkey=f=>f.pkg?'p:'+f.pkg:'t:'+f.t;  // built-in "t:N" or pack "p:id"
 const curKey=s=>s.cfg.theme==200?'p:'+s.cfg.pkg:'t:'+s.cfg.theme;
-const ANIMF=[3,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25];  // weatherbox: animated faces have a GIF preview
+const ANIMF=[3,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26];  // weatherbox: animated faces have a GIF preview
 const faceSrc=f=>f.src||(f.pkg?'/face?pkg='+encodeURIComponent(f.pkg):SITE+'img/faces/face-'+f.t+(ANIMF.includes(f.t)?'.gif':'.png'));  // built-in: preview on the site (takes no flash)
 // no preview stored on the clock: try the site's (same id); if there isn't one, show the name
 // Queue for the clock's images: the ESP8266 server handles one connection at a time and drops some
@@ -972,6 +1003,37 @@ function ftDraw(){const box=$('ftres');box.hidden=!FT.q;if(!FT.q)return;box.inne
  const f=el('div','ftfoot'),m=el('a',null,t('Open on the live map'));m.href='https://globe.adsb.fi/?icao='+encodeURIComponent(a.hex||'');m.target='_blank';m.rel='noopener';
  f.append(el('small',null,t('Data: {0} · route and details: adsbdb · updates every 10 s',FT.src)),m);box.append(f)}
 ftChips();
+// ---------- weatherbox: Sensor tab, BME680 Air Sensor readings the clock took (/api/airsensor) ----------
+let AQT=0;
+const aqCol=v=>v<=50?'#3ecf7a':v<=100?'#b4dc3c':v<=150?'#ffcd32':v<=200?'#ff8c28':v<=250?'#ff4b3c':'#be5aff';
+const aqBand=v=>v<=50?'Excellent':v<=100?'Good':v<=150?'Fair':v<=200?'Moderate':v<=250?'Poor':v<=350?'Very poor':'Extreme';
+function aqTab(on){clearTimeout(AQT);if(on)aqLoad(true)}
+function aqLoad(first){clearTimeout(AQT);fetch('/api/airsensor').then(r=>r.json()).then(j=>{aqDraw(j,first);AQT=setTimeout(aqLoad,30000)}).catch(()=>{AQT=setTimeout(aqLoad,30000)})}
+function aqDraw(j,first){
+ if(first||document.activeElement!=$('aqh'))$('aqh').value=j.host=='airsensor.local'?'':j.host;
+ const host=j.host=='off'?'':(j.ip||j.host);$('aqopen').hidden=!host;if(host)$('aqopen').href='http://'+host+'/';
+ $('aqst').textContent=t('Status')+': '+t(j.state=='ok'?'Connected':j.state)+(j.ip?' · '+j.ip:'');
+ const has=j.iaq!=null,ok=j.ok&&has;$('aqlive').classList.toggle('on',ok);
+ $('aqage').textContent=has?t(ok?'Updated {0}':'Last reading {0}',ftAgo(j.age)):t('From the BME680 Air Sensor on your Wi-Fi');
+ const cal=has&&j.acc==0,arc=$('aqarc'),f=has?Math.min(j.iaq,350)/350:0;
+ arc.style.stroke=cal?'var(--mut)':has?aqCol(j.iaq):'var(--mut)';arc.setAttribute('stroke-dasharray',(226.2*f).toFixed(1)+' 301.6');
+ $('aqn').textContent=has?j.iaq:'--';
+ const b=$('aqband');b.textContent=t(!has?'No data yet':cal?'Calibrating':aqBand(j.iaq));b.style.color=!has?'':cal?'var(--amb)':aqCol(j.iaq);
+ $('aqnote').textContent=t(cal?'The sensor learns your room for the first few minutes (up to a day for full accuracy).':'Air quality index, 0 to 500. Lower is better.');
+ const g=$('aqgrid');g.innerHTML='';if(!has)return;
+ const F=st&&st.cfg&&st.cfg.fahr,tc=v=>(F?v*9/5+32:v).toFixed(1),deg=F?'°F':'°C';
+ const cell=(k,v,u,bar,col,word)=>{const d=el('div');d.append(el('small',null,t(k)));const x=el('b',null,v);d.append(x);if(u)d.append(el('em',null,u));
+  if(word){const w=el('small',null,t(word));w.style.color=col;d.append(w)}
+  if(bar!=null){const r=el('div','bar'),i=el('i');i.style.background=col;r.append(i);d.append(r);setTimeout(()=>i.style.width=Math.round(bar*100)+'%',60)}g.append(d)};
+ cell('Temperature',tc(j.t),deg);
+ cell('Humidity',j.h,'%',null,j.h<30?'var(--amb)':j.h>60?'#5aaaff':'',j.h<30?'Dry':j.h>60?'Humid':'Comfortable');
+ const tr=j.tr>=1?'Rising':j.tr<=-1?'Falling':'Steady';cell('Pressure',Math.round(j.p),'hPa',null,j.tr>=1?'#3ecf7a':j.tr<=-1?'var(--amb)':'var(--mut)',tr);
+ cell('Dew point',tc(j.dew),deg);
+ const cc=j.co2<800?'#3ecf7a':j.co2<1000?'#b4dc3c':j.co2<1500?'#ff9628':'#ff4b3c';cell('CO2',j.co2,'ppm',Math.max(0,Math.min(1,(j.co2-400)/1600)),cc,j.co2<800?'Fresh':j.co2<1000?'OK':j.co2<1500?'Stuffy':'Open a window');
+ const vc=j.voc<.5?'#3ecf7a':j.voc<1?'#b4dc3c':j.voc<3?'#ff9628':'#ff4b3c';cell('VOC',(+j.voc).toFixed(2),'ppm',Math.min(1,Math.log10(1+j.voc)/Math.log10(11)),vc,j.voc<.5?'Low':j.voc<1?'Normal':j.voc<3?'Raised':'High')}
+function aqSave(){const h=$('aqh').value.trim().toLowerCase();if(h&&!/^[a-z0-9.-]{1,39}$/.test(h)){toast(t('Use a name like airsensor.local, an IP address, or off'));return}
+ post('/api/airsensor',new URLSearchParams({host:h})).then(r=>{toast(t(r.ok?'Saved':'Failed: ')+(r.ok?'':r.status));if(r.ok)setTimeout(()=>aqLoad(),4000)})}
+
 // ---------- weatherbox: drone for the Drone fly check face (/api/drone) ----------
 const DLIM=[[25,25],[20,24],[36,36],[30,40],[15,20]];
 function droneLim(){const id=+$('dsel').value,l=id<5?DLIM[id]:[$('dwind').value,$('dgust').value];$('dcus').hidden=id!=5;$('dlim').textContent=t('Limits: {0} km/h wind, {1} km/h gusts',l[0],l[1])}

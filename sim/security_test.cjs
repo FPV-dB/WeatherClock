@@ -171,6 +171,15 @@ int main(){
   {uint8_t pq[64];size_t pm=mdnsProbeQuery(pq,sizeof pq,"smalltv");assert(!mdnsHasAnswer(pq,pm,"smalltv"));}  // a question is not an answer
   {std::string big=q({0,0,0x84,0,0,0,0,1,0,0,0,0})+q({5})+"other"+q({5})+"local"+q({0,0,1,0,1,0,0,0,120,0xFF,0xFF});
    assert(!mdnsHasAnswer((const uint8_t*)big.data(),big.size(),"smalltv"));}  // data length bigger than the packet
+  // weatherbox: finding the Air Sensor: A question, and the IPv4 read back from an answer
+  m=mdnsAQuery(o,sizeof o,"airsensor");
+  assert(m&&o[m-3]==1&&o[m-2]==0x80&&mdnsAsksFor(o,m,"airsensor",&qu)&&qu);
+  {uint8_t sip[4]={192,168,1,77},got[4]={0};
+   m=mdnsAnswer(o,sizeof o,"AirSensor",sip,0,false);assert(mdnsAnswerIp(o,m,"airsensor",got)&&!memcmp(got,sip,4));
+   assert(!mdnsAnswerIp(o,m,"airsensor-2",got));
+   m=mdnsAnswer(o,sizeof o,"airsensor",sip,9,true);memset(got,0,4);assert(mdnsAnswerIp(o,m,"airsensor",got)&&!memcmp(got,sip,4));
+   assert(!mdnsAnswerIp(o,m-1,"airsensor",got));                          // cut in the middle of the address
+   uint8_t pq[64];size_t pm=mdnsAQuery(pq,sizeof pq,"airsensor");assert(!mdnsAnswerIp(pq,pm,"airsensor",got));}  // a question is not an answer
 
  }
  // weather time

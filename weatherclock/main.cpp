@@ -694,6 +694,11 @@ void mdnsStart() {
   mdnsAnnounce();
 }
 
+// weatherbox: the Indoor air face's sensor lookup (defined with the Air Sensor code below)
+extern uint32_t airAskedAt, airNext;
+extern IPAddress airIp;
+static bool airMdnsName(char *out, size_t n);
+
 void mdnsLoop() {
   if (WiFi.status() != WL_CONNECTED) {
     mdnsUp = false;
@@ -710,6 +715,16 @@ void mdnsLoop() {
   if (n <= 0) return;
   bool legacy = mdnsUdp.remotePort() != 5353, qu = false;
   uint16_t id = (uint16_t)(b[0] << 8 | b[1]);
+  if (airAskedAt) {  // weatherbox: the Air Sensor answering our question with its address
+    char an[34];
+    uint8_t ip[4];
+    if (airMdnsName(an, sizeof an) && mdnsAnswerIp(b, n, an, ip)) {
+      airIp = IPAddress(ip[0], ip[1], ip[2], ip[3]);
+      airAskedAt = 0;
+      airNext = millis();
+      return;
+    }
+  }
   const char *name = lanName[0] && mdnsAsksFor(b, n, lanName, &qu) ? lanName : mdnsAsksFor(b, n, netName, &qu) ? netName : nullptr;
   if (!name) return;
   mdnsSend(name, id, legacy, legacy || qu);
@@ -1007,6 +1022,28 @@ UiAiUsage aiUsage = {};  // weatherbox: Claude / Codex limits from the Mac progr
 // "No data yet" instead of showing old numbers, and rotation skips it.
 static bool aiUsageUsable() {
   return aiUsage.at && millis() - aiUsage.at < 45UL * 60000UL && (aiUsage.svc[0].ok || aiUsage.svc[1].ok);
+}
+
+// weatherbox: Indoor air face. The BME680 "Air Sensor" (an ESP32 on the same Wi-Fi) serves its readings at
+// http://airsensor.local/api/data; the clock reads them itself every minute, so no computer is needed.
+// airHost: set in the panel (Sensor tab), kept in /airsensor.txt: "airsensor.local" (default), another
+// name.local, an IP address or "off". A .local name is found with the clock's own mDNS question (mdnsLoop reads
+// the answer, so nothing waits); the address is kept until a read fails.
+UiAirSensor airSensor = {};
+char airHost[40] = "airsensor.local";
+IPAddress airIp;              // the sensor's address (0 = not found yet)
+uint32_t airNext = 15000;     // first read 15 s after power-on (Wi-Fi up)
+uint32_t airAskedAt = 0;      // when the mDNS question went out (0 = not waiting for an answer)
+uint8_t airFails = 0;         // consecutive failed reads
+const char *airState = "Waiting for the first reading";
+static bool airUsable() { return airSensor.at && millis() - airSensor.at < 10UL * 60000UL; }
+static bool airOff() { return !strcmp(airHost, "off"); }
+static bool airMdnsName(char *out, size_t n) {  // "airsensor.local" -> "airsensor"; false if not a .local name
+  const size_t k = strlen(airHost);
+  if (k <= 6 || strcasecmp(airHost + k - 6, ".local") || k - 6 >= n) return false;
+  memcpy(out, airHost, k - 6);
+  out[k - 6] = 0;
+  return true;
 }
 
 // weatherbox: when rain reaches home, worked out from the radar by the computer program (/api/rainsoon):
@@ -1312,6 +1349,94 @@ void weatherLoop() {
     aqiNext = millis() + 60UL * 60000UL;
     fetchAqi();
   }
+}
+
+// ---------- weatherbox: Indoor air (BME680 Air Sensor) ----------
+static void airFailed(const char *why) {
+  airState = why;
+  airIp = IPAddress();  // look for it again next time (its address may have changed)
+  airFails = airFails < 255 ? airFails + 1 : 255;
+  airNext = millis() + (airFails < 5 ? 2UL : 10UL) * 60000UL;  // tries every 2 min, then every 10 min
+}
+
+static void fetchAir() {
+  WiFiClient client;
+  String url;
+  url.reserve(64);
+  url = F("http://");
+  url += airIp.isSet() ? airIp.toString() : String(airHost);
+  url += F("/api/data");
+  if (httpGet(client, url, 2500) != 200) {
+    client.stop();
+    airFailed("The sensor did not answer");
+    return;
+  }
+  JsonDocument filter;
+  for (const char *k : {"ready", "t", "h", "slp", "trend3h", "dew", "iaq", "iaqAcc", "co2", "voc"}) filter[k] = true;
+  JsonDocument doc;
+  DeserializationError err = deserializeJson(doc, client, DeserializationOption::Filter(filter));
+  client.stop();
+  if (err || !doc["t"].is<float>()) {
+    airFailed("Unexpected reply from the sensor");
+    return;
+  }
+  airFails = 0;
+  airNext = millis() + 60000UL;
+  if (!(doc["ready"] | false)) {  // found, but the BME680 has no reading yet
+    airState = "The sensor has no reading yet";
+    return;
+  }
+  UiAirSensor a = {};
+  a.t10 = (int16_t)constrain(lroundf((doc["t"] | 0.0f) * 10), -400, 850);
+  a.dew10 = (int16_t)constrain(lroundf((doc["dew"] | 0.0f) * 10), -600, 850);
+  a.h = (uint8_t)constrain(lroundf(doc["h"] | 0.0f), 0, 100);
+  a.p10 = (uint16_t)constrain(lroundf((doc["slp"] | 0.0f) * 10), 0, 12000);
+  a.trend10 = (int16_t)constrain(lroundf((doc["trend3h"] | 0.0f) * 10), -500, 500);
+  a.iaq = (uint16_t)constrain(lroundf(doc["iaq"] | 0.0f), 0, 500);
+  a.acc = (uint8_t)constrain(doc["iaqAcc"] | 0, 0, 3);
+  a.co2 = (uint16_t)constrain(lroundf(doc["co2"] | 0.0f), 0, 10000);
+  a.voc100 = (uint16_t)constrain(lroundf((doc["voc"] | 0.0f) * 100), 0, 50000);
+  a.at = millis();
+  a.version = airSensor.version + 1;
+  airSensor = a;
+  airState = "ok";
+}
+
+void airLoop() {
+  if (airOff() || WiFi.status() != WL_CONNECTED) return;
+  char an[34];
+  const bool mdns = airMdnsName(an, sizeof an);
+  if (mdns && !airIp.isSet()) {
+    if (airAskedAt) {  // asked: mdnsLoop takes the answer; no answer in 3 s = not on this network
+      if (millis() - airAskedAt < 3000) return;
+      airAskedAt = 0;
+      airFailed("Not found on this Wi-Fi");
+      return;
+    }
+    if ((int32_t)(millis() - airNext) < 0) return;
+    uint8_t q[48];
+    const size_t m = mdnsAQuery(q, sizeof q, an);
+    if (!m) {
+      airFailed("Invalid sensor name");
+      return;
+    }
+    mdnsUdp.beginPacketMulticast(IPAddress(224, 0, 0, 251), 5353, mdnsIp);
+    mdnsUdp.write(q, m);
+    mdnsUdp.endPacket();
+    airAskedAt = millis() | 1;
+    return;
+  }
+  if ((int32_t)(millis() - airNext) < 0) return;
+  fetchAir();
+}
+
+void airLoad() {
+  File f = fsOk ? LittleFS.open("/airsensor.txt", "r") : File();
+  if (!f) return;
+  String l = f.readStringUntil('\n');
+  f.close();
+  l.trim();
+  if (l.length() && l.length() < sizeof airHost) strlcpy(airHost, l.c_str(), sizeof airHost);
 }
 
 // ---------- weatherbox: World clock and World weather ----------
@@ -1693,6 +1818,7 @@ UiState makeState() {
   s.energy = &energy;
   s.lightning = &lightning;
   s.ai = aiUsageUsable() ? &aiUsage : nullptr;
+  s.air = airUsable() ? &airSensor : nullptr;
   s.world = &world;
   s.drone = &drone;
   return s;
@@ -3088,7 +3214,7 @@ void sendFiles() {
 // (without building the whole list in RAM); /api/fsdelete deletes a file or a whole folder, except what
 // the clock needs to work (fsKeep).
 bool fsKeep(const String &p) {
-  if (p == "/stats.bin" || p == "/hooks.txt" || p == "/newsfeed.txt" || p == "/rotation.txt" || p == "/world.txt" || p == "/drone.txt" || p == "/www" || p.startsWith("/www/")) return true;
+  if (p == "/stats.bin" || p == "/hooks.txt" || p == "/newsfeed.txt" || p == "/rotation.txt" || p == "/world.txt" || p == "/drone.txt" || p == "/airsensor.txt" || p == "/www" || p.startsWith("/www/")) return true;
   if (p == "/image" || p == "/gif" || p == "/faces") return true;  // the folders stay; what's inside can go
   return cfg.theme == THEME_PACK && p.startsWith(String("/faces/") + cfg.facePkg + ".");  // face in use
 }
@@ -3339,6 +3465,75 @@ void setupWeb() {
     if (cfg.theme == THEME_DRONE || previewActive()) uiInvalidate();
     bool ok = droneSave();
     server.send(ok ? 200 : 500, "text/plain", ok ? "ok" : "failed");
+  });
+  // weatherbox: Indoor air. GET: the sensor's address, how the last read went and the readings the clock has.
+  // POST host=name.local | IP | off ("" = airsensor.local): where to read it.
+  server.on("/api/airsensor", HTTP_GET, [] {
+    if (!readOk()) return;
+    server.sendHeader("Cache-Control", "no-store");
+    const UiAirSensor &a = airSensor;
+    String j;
+    j.reserve(320);
+    j = F("{\"host\":\"");
+    jsonEscapeAppend(j, airHost);
+    j += F("\",\"ip\":\"");
+    if (airIp.isSet()) j += airIp.toString();
+    j += F("\",\"state\":\"");
+    j += airOff() ? "Off" : airState;
+    j += F("\",\"ok\":");
+    j += airUsable() ? F("true") : F("false");
+    if (a.at) {
+      j += F(",\"age\":");
+      j += (millis() - a.at) / 1000;
+      j += F(",\"t\":");
+      appendFixed(j, a.t10 / 10.0f, 1);
+      j += F(",\"dew\":");
+      appendFixed(j, a.dew10 / 10.0f, 1);
+      j += F(",\"h\":");
+      j += a.h;
+      j += F(",\"p\":");
+      appendFixed(j, a.p10 / 10.0f, 1);
+      j += F(",\"tr\":");
+      appendFixed(j, a.trend10 / 10.0f, 1);
+      j += F(",\"iaq\":");
+      j += a.iaq;
+      j += F(",\"acc\":");
+      j += a.acc;
+      j += F(",\"co2\":");
+      j += a.co2;
+      j += F(",\"voc\":");
+      appendFixed(j, a.voc100 / 100.0f, 2);
+    }
+    j += '}';
+    server.send(200, "application/json", j);
+  });
+  server.on("/api/airsensor", HTTP_POST, [] {
+    if (!guard()) return;
+    String h = server.arg("host");
+    h.trim();
+    h.toLowerCase();
+    if (!h.length()) h = F("airsensor.local");
+    bool ok = h.length() < sizeof airHost;
+    for (char c : h)
+      if (!isalnum((unsigned char)c) && c != '.' && c != '-') ok = false;
+    if (!ok) {
+      server.send_P(400, PSTR("text/plain"), PSTR("Use a name like airsensor.local, an IP address, or off"));
+      return;
+    }
+    strlcpy(airHost, h.c_str(), sizeof airHost);
+    airIp = IPAddress();
+    airAskedAt = 0;
+    airFails = 0;
+    airNext = millis();
+    airState = airOff() ? "Off" : "Looking for the sensor";
+    if (airOff()) airSensor = {};
+    File f = fsOk ? LittleFS.open("/airsensor.txt", "w") : File();
+    if (f) {
+      f.print(h + "\n");
+      f.close();
+    }
+    if (cfg.theme == THEME_AIR_SENSOR || previewActive()) uiInvalidate();
+    server.send(f ? 200 : 500, "text/plain", f ? "ok" : "failed");
   });
   server.on("/api/hooks", HTTP_POST, [] {
     if (!guard()) return;
@@ -4556,6 +4751,7 @@ void rotLoop() {
       if (t == THEME_FLIGHT_STATS) continue;
       if (t == THEME_LIGHTNING && !lightningActive()) continue;
       if (t == THEME_AI_USAGE && !aiUsageUsable()) continue;
+      if (t == THEME_AIR_SENSOR && !airUsable()) continue;  // no Air Sensor (or it stopped answering)
       if ((t == THEME_WORLD_CLOCK && !world.nc) || (t == THEME_WORLD_WEATHER && !world.nw)) continue;  // no cities picked yet
       cfg.theme = t;  // weatherbox: the rotation's pack stays loaded (reloading it on every pass fragments memory)
     } else if (it.startsWith("p:") && (it.substring(2) == facePackId() || loadPack(it.substring(2)))) {
@@ -4856,6 +5052,7 @@ void setup() {
   hooksLoad();
   worldLoad();
   droneLoad();
+  airLoad();
   if (recoveryMode) {  // no packs, album or weather: only what's needed to fix things
     startRecovery();
     return;
@@ -4942,6 +5139,7 @@ void loop() {
   peerLoop();
   tickPomodoro();
   weatherLoop();
+  airLoop();
   worldLoop();
   rotLoop();
   if (hookPending >= 0) {  // the phase ended: send the notice (outside the Pomodoro tick; takes up to 4 s without good Wi-Fi)
