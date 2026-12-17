@@ -121,6 +121,22 @@ struct UiAiUsage {
   uint16_t version;
 };
 
+// weatherbox: Indoor air face. Readings from the BME680 "Air Sensor" (an ESP32 on the same Wi-Fi), which the
+// clock reads itself from http://airsensor.local/api/data every minute (no computer needed).
+struct UiAirSensor {
+  int16_t t10;      // temperature, tenths of a degree C (the sensor's corrected value)
+  int16_t dew10;    // dew point, tenths of a degree C
+  uint8_t h;        // relative humidity, %
+  uint16_t p10;     // pressure at sea level, tenths of hPa
+  int16_t trend10;  // pressure change over the last 3 hours, tenths of hPa (0 until the sensor has 3 hours)
+  uint16_t iaq;     // Bosch indoor air quality index, 0..500 (lower is better)
+  uint8_t acc;      // IAQ accuracy: 0 = still calibrating, 1 = low, 2 = medium, 3 = high
+  uint16_t co2;     // CO2 equivalent, ppm
+  uint16_t voc100;  // breath VOC equivalent, hundredths of a ppm
+  uint32_t at;      // millis() when received
+  uint16_t version;
+};
+
 // weatherbox: World clock and World weather faces. The cities are picked in the panel (/api/world);
 // the clock works out each city's UTC offset from its POSIX time zone, and fetches the weather itself
 // from Open-Meteo (one request for all the cities).
@@ -180,6 +196,7 @@ struct UiState {
   const UiAiUsage *ai;     // weatherbox: Claude / Codex usage limits (null = none)
   const UiWorld *world;    // weatherbox: World clock / World weather cities (null = none)
   const UiDrone *drone;    // weatherbox: drone for the Drone face (null = DJI Neo 2)
+  const UiAirSensor *air;  // weatherbox: Indoor air readings (null = no fresh data)
 };
 
 constexpr uint16_t uiRgb(uint8_t r, uint8_t g, uint8_t b) {

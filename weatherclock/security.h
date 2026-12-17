@@ -228,6 +228,40 @@ static size_t mdnsProbeQuery(uint8_t *o, size_t cap, const char *name) {
   return i;
 }
 
+// weatherbox: question "what is <name>.local's IPv4?" (type A, asking for a direct answer), to find the Air Sensor.
+static size_t mdnsAQuery(uint8_t *o, size_t cap, const char *name) {
+  size_t m = mdnsProbeQuery(o, cap, name);
+  if (m) o[m - 3] = 1;  // type A instead of ANY
+  return m;
+}
+
+// weatherbox: the IPv4 in an mDNS answer's A record for "<name>.local" (any section). false if there is none.
+static bool mdnsAnswerIp(const uint8_t *p, size_t n, const char *name, uint8_t ip[4]) {
+  if (n < 12 || !(p[2] & 0x80)) return false;  // answers only
+  unsigned qd = (unsigned)p[4] << 8 | p[5], rr = ((unsigned)p[6] << 8 | p[7]) + ((unsigned)p[8] << 8 | p[9]) + ((unsigned)p[10] << 8 | p[11]);
+  if (qd > 16 || rr > 64) return false;
+  char want[40], got[64];
+  if (snprintf(want, sizeof want, "%s.local", name) >= (int)sizeof want) return false;
+  for (char *c = want; *c; c++) *c = (char)tolower((unsigned char)*c);
+  size_t i = 12;
+  for (unsigned q = 0; q < qd; q++) {
+    if (!dnsReadName(p, n, i, got, sizeof got) || i + 4 > n) return false;
+    i += 4;
+  }
+  for (unsigned r = 0; r < rr; r++) {
+    if (!dnsReadName(p, n, i, got, sizeof got) || i + 10 > n) return false;
+    unsigned type = (unsigned)p[i] << 8 | p[i + 1], cls = (unsigned)p[i + 2] << 8 | p[i + 3];
+    size_t len = (size_t)p[i + 8] << 8 | p[i + 9];
+    if (i + 10 + len > n) return false;
+    if (type == 1 && (cls & 0x7FFF) == 1 && len == 4 && !strcmp(got, want)) {
+      memcpy(ip, p + i + 10, 4);
+      return ip[0] != 0;
+    }
+    i += 10 + len;
+  }
+  return false;
+}
+
 // Builds the answer with the A record. legacy: the asker doesn't use port 5353 (ordinary resolver):
 // returns the same id, repeats the question and uses a short TTL, as RFC 6762 (6.7) asks. 0 if it doesn't fit.
 static size_t mdnsAnswer(uint8_t *o, size_t cap, const char *name, const uint8_t ip[4], uint16_t id, bool legacy) {

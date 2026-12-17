@@ -63,6 +63,7 @@ These faces are new in Weather Clock, and all of them are animated.
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><img src="docs/readme/faces/drone.gif" width="200" alt="Drone fly check"><br><b>Drone fly check</b><br><sub>Is it safe to fly your drone right now? Pick your drone in Settings &gt; Drone (DJI Neo 1/2, Avata 2, Pavo 20 Pro, 65 mm Tinywhoop, or your own limits). Shows wind and gusts against its limits and the best hours in the next 12 hours. Built in, no computer needed. Uses the same rules as <a href="https://github.com/FPV-dB/WindBar2">WindBar2</a>, a wind checker made for flying FPV drones</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/readme/faces/indoor-air.gif" width="200" alt="Indoor air"><br><b>Indoor air</b><br><sub>Air quality (IAQ), CO2, VOC, temperature, humidity, pressure and dew point inside, from a BME680 Air Sensor (an ESP32 on the same Wi-Fi). The clock reads it itself every minute; set the address in the panel's Sensor tab</sub></td>
 </tr>
 </table>
 

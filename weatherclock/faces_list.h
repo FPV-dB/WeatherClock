@@ -32,4 +32,5 @@
   X(AI_USAGE, themeAiUsage, "AI Usage", "Claude and OpenAI Codex limits: what is left of the 5-hour and 7-day windows, and when they reset (needs the Mac program)") \
   X(WORLD_CLOCK, themeWorldClock, "World clock", "The time in up to 6 cities you pick in the panel, with day or night") \
   X(WORLD_WEATHER, themeWorldWeather, "World weather", "Weather now in up to 6 cities you pick in the panel, with the high and low") \
-  X(DRONE, themeDrone, "Drone fly check", "Checking the wind speed for drone safety")
+  X(DRONE, themeDrone, "Drone fly check", "Checking the wind speed for drone safety") \
+  X(AIR_SENSOR, themeAirSensor, "Indoor air", "Air quality, CO2, temperature, humidity and pressure inside, from your BME680 Air Sensor")
