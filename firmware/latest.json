@@ -1,23 +1,23 @@
 {
-  "version": "2.0.25",
-  "date": "2026-12-02",
+  "version": "2.0.26",
+  "date": "2026-12-17",
   "file": "weatherclock.bin",
   "size": 649632,
   "gz": "weatherclock.bin.gz",
   "gzsize": 468126,
   "sig": "Dj6PomNgB8qoLcAQCeuy1dDwrDJGL2tKRLg7fjBKJaV/DxFcjSXh5JELaIpLjwlrYrQge6iqiXpn6o1pGVq9x1EGEM5r8yEh3qzGjS8mmnKg1I97rLE0JH5PAOvOOJq6YuWSmqZ5RdH+oFxJpaWtsdjU/RTfkDcFTiL/BlenyJep7KMky1FEYydtujPSPTmzeUSnA+9alsZVRk1urqKUJM/5SPFD9l3TxgENEZD9mc2APqH4t/gk5jl/1EAseh6qOBs9xpnpqxTpvwsFAyhDErmlIGjqWNDF0TuVDXy6rC1zELu0/+RCV6cVNk5pgAWP6ywTpAOr4Ch9utukQSV6nA==",
   "gzsig": "GOH/mOf0AbkT0HdBxPevTs761oAESmkSvavB7eTCgqsBU8xNBYvHYfj+Bd79oumC4oso3OQQB0AO7l63AFkOcGjvgZurDkru0aIT9fifBEouhjZwi3d7Jll/emuo+vmhOZJL1Q6OUsPuxsU1Y6O4iUQanfVW2gTWzfDZeI+0FNaAThOHbu+0pY67xN0YRoRgbCAfMcppLswit6+9JiL8UXUVX9yara4FPYaQVZdwC5oJkajNahPWje1+0sDlJbCmWdNp6O4aQmKi/wUBgF8lHsMLD3K1zm/a1hW/1Wxr4Y0FA/j9NGB3nu5YnS7xCEecMVpKen0h7gfmZyI7T/roow==",
-  "panel": "panel-2d8241575feb572549a45b6b.html.gz",
-  "psri": "sha256-LYJBV1/rVyVJpFtrM1dwIPpCYGETY2BirKbFuxqbC6k=",
+  "panel": "panel-fb751df3043a31d1649937c1.html.gz",
+  "psri": "sha256-+3Ud8wQ6MdFkmTfBOtKWK7ZrT8qxhnUehQEsvXXdQZQ=",
   "notes": {
     "en": [
-      "Animated Air & UV, AI Usage, Energy War, World clock; animated panel previews"
+      "Indoor air face and Sensor tab"
     ],
     "pt": [
-      "Animated Air & UV, AI Usage, Energy War, World clock; animated panel previews"
+      "Indoor air face and Sensor tab"
     ],
     "es": [
-      "Animated Air & UV, AI Usage, Energy War, World clock; animated panel previews"
+      "Indoor air face and Sensor tab"
     ]
   }
 }
