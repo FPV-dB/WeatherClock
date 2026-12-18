@@ -45,6 +45,13 @@ Use **3V3, not 5V**. If you wire other pins, the sketch finds them by itself.
 
 ## Using it
 
+![Sensor page](screens/page-desktop.png)
+
+When the air turns bad, the page says what to do:
+
+<img src="screens/page-stuffy-phone.png" width="300" alt="Sensor page on a phone, stale air">
+
+
 - Page: **http://airsensor.local** (or the IP shown in Serial Monitor). It gives advice when the air
   isn't good (open a window, fumes, too humid) and keeps 24 hours of charts.
 - Air quality calibrates itself: about 5 minutes for a first reading, a few hours to a day for full accuracy.
