@@ -81,6 +81,12 @@ static void tomatoScene(const UiState &s) {
     if (s.wx.rainIn) {  // outlined warning so it reads over the sky
       textC(121, ty + 45, 1, uiRgb(20, 30, 50), rainSoonText(s.wx.rainIn));
       textC(120, ty + 44, 1, uiRgb(230, 242, 255), rainSoonText(s.wx.rainIn));
+    } else {
+      const int16_t in = uiIndoorT(s);  // weatherbox: indoor temperature from the Air Sensor, outlined
+      if (in != INT16_MIN) {
+        indoorText(121, ty + 45, uiRgb(20, 30, 50), uiRgb(20, 30, 50), in);
+        indoorText(120, ty + 44, uiRgb(200, 215, 235), TEXT, in);
+      }
     }
   }
 }
@@ -134,8 +140,11 @@ static void paintClock(void *c) { tomatoClock(*(const UiState *)c); }
 void themeTomato(const UiState &s, bool full) {
   int hour = s.timeOk ? s.now.tm_hour : -1;
   int minute = s.timeOk ? s.now.tm_min : -1;
-  bool scene = full || hour != lastHour || lastWx != s.wx.version || lastWxOn != (int)s.weatherOn;
+  static int16_t lastIn = INT16_MIN;
+  const int16_t in = uiIndoorT(s);
+  bool scene = full || hour != lastHour || lastWx != s.wx.version || lastWxOn != (int)s.weatherOn || lastIn != in;
   if (scene) {
+    lastIn = in;
     uiPaint(full, 0, 0, 240, 240, paintAll, (void *)&s);
     lastMin = minute;
     lastHour = hour;

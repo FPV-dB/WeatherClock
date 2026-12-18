@@ -41,7 +41,8 @@ void degree(int x, int y, uint8_t sz, uint16_t c);
 // weatherbox: clears the box and writes the text off-screen, in a single send: changes without flicker.
 // align: 'l' left (tx = start), 'r' right (tx = end), 'c' centre (tx = middle)
 void uiTextBox(int x, int y, int w, int h, uint16_t bg, int tx, int ty, uint8_t sz, uint16_t c, const char *s, char align = 'l');                 // degree sign drawn by hand
-void tempText(int cx, int y, uint8_t sz, uint16_t c, float v);     // "23°" centred
+void tempText(int cx, int y, uint8_t sz, uint16_t c, float v);
+void indoorText(int cx, int y, uint16_t cl, uint16_t cv, int16_t t);  // weatherbox: "INSIDE 23°" centred, pixel font size 1     // "23°" centred
 void tempDesc(int cy, uint8_t sz, uint16_t ct, uint16_t cd, float t, const char *desc);  // "23° Rain"
 
 // ---------- flicker-free redraw ----------

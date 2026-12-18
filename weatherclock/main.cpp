@@ -1031,6 +1031,7 @@ static bool aiUsageUsable() {
 // the answer, so nothing waits); the address is kept until a read fails.
 UiAirSensor airSensor = {};
 char airHost[40] = "airsensor.local";
+bool airIndoor = true;        // also show the indoor temperature on the Weather, Matrix and Scene faces
 IPAddress airIp;              // the sensor's address (0 = not found yet)
 uint32_t airNext = 15000;     // first read 15 s after power-on (Wi-Fi up)
 uint32_t airAskedAt = 0;      // when the mDNS question went out (0 = not waiting for an answer)
@@ -1461,9 +1462,12 @@ void airLoad() {
   File f = fsOk ? LittleFS.open("/airsensor.txt", "r") : File();
   if (!f) return;
   String l = f.readStringUntil('\n');
+  String o = f.readStringUntil('\n');  // second line: "indoor=0" hides the indoor temperature on other faces
   f.close();
   l.trim();
+  o.trim();
   if (l.length() && l.length() < sizeof airHost) strlcpy(airHost, l.c_str(), sizeof airHost);
+  airIndoor = o != F("indoor=0");
 }
 
 // ---------- weatherbox: World clock and World weather ----------
@@ -1846,6 +1850,7 @@ UiState makeState() {
   s.lightning = &lightning;
   s.ai = aiUsageUsable() ? &aiUsage : nullptr;
   s.air = airUsable() ? &airSensor : nullptr;
+  s.indoorOn = airIndoor;
   s.world = &world;
   s.drone = &drone;
   return s;
@@ -3509,6 +3514,8 @@ void setupWeb() {
     j += airOff() ? "Off" : airState;
     j += F("\",\"ok\":");
     j += airUsable() ? F("true") : F("false");
+    j += F(",\"indoor\":");
+    j += airIndoor ? F("true") : F("false");
     if (a.at) {
       j += F(",\"age\":");
       j += (millis() - a.at) / 1000;
@@ -3536,6 +3543,17 @@ void setupWeb() {
   });
   server.on("/api/airsensor", HTTP_POST, [] {
     if (!guard()) return;
+    if (server.hasArg("indoor") && !server.hasArg("host")) {  // only the "indoor temperature on other faces" switch
+      airIndoor = server.arg("indoor") != "0";
+      File f = fsOk ? LittleFS.open("/airsensor.txt", "w") : File();
+      if (f) {
+        f.print(String(airHost) + (airIndoor ? "\n" : "\nindoor=0\n"));
+        f.close();
+      }
+      uiInvalidate();
+      server.send(f ? 200 : 500, "text/plain", f ? "ok" : "failed");
+      return;
+    }
     String h = server.arg("host");
     h.trim();
     h.toLowerCase();
@@ -3556,7 +3574,7 @@ void setupWeb() {
     if (airOff()) airSensor = {};
     File f = fsOk ? LittleFS.open("/airsensor.txt", "w") : File();
     if (f) {
-      f.print(h + "\n");
+      f.print(h + (airIndoor ? "\n" : "\nindoor=0\n"));
       f.close();
     }
     if (cfg.theme == THEME_AIR_SENSOR || previewActive()) uiInvalidate();
