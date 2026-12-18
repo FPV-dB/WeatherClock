@@ -1,23 +1,23 @@
 {
-  "version": "2.0.27",
+  "version": "2.0.28",
   "date": "2026-12-18",
   "file": "weatherclock.bin",
-  "size": 649632,
+  "size": 663744,
   "gz": "weatherclock.bin.gz",
-  "gzsize": 468126,
-  "sig": "Dj6PomNgB8qoLcAQCeuy1dDwrDJGL2tKRLg7fjBKJaV/DxFcjSXh5JELaIpLjwlrYrQge6iqiXpn6o1pGVq9x1EGEM5r8yEh3qzGjS8mmnKg1I97rLE0JH5PAOvOOJq6YuWSmqZ5RdH+oFxJpaWtsdjU/RTfkDcFTiL/BlenyJep7KMky1FEYydtujPSPTmzeUSnA+9alsZVRk1urqKUJM/5SPFD9l3TxgENEZD9mc2APqH4t/gk5jl/1EAseh6qOBs9xpnpqxTpvwsFAyhDErmlIGjqWNDF0TuVDXy6rC1zELu0/+RCV6cVNk5pgAWP6ywTpAOr4Ch9utukQSV6nA==",
-  "gzsig": "GOH/mOf0AbkT0HdBxPevTs761oAESmkSvavB7eTCgqsBU8xNBYvHYfj+Bd79oumC4oso3OQQB0AO7l63AFkOcGjvgZurDkru0aIT9fifBEouhjZwi3d7Jll/emuo+vmhOZJL1Q6OUsPuxsU1Y6O4iUQanfVW2gTWzfDZeI+0FNaAThOHbu+0pY67xN0YRoRgbCAfMcppLswit6+9JiL8UXUVX9yara4FPYaQVZdwC5oJkajNahPWje1+0sDlJbCmWdNp6O4aQmKi/wUBgF8lHsMLD3K1zm/a1hW/1Wxr4Y0FA/j9NGB3nu5YnS7xCEecMVpKen0h7gfmZyI7T/roow==",
+  "gzsize": 478485,
+  "sig": "bt62a7+RxJqB9QPIxFQ9ODPfCdFFg9ESJhIZ+44pzzvUgK9fU1xBak9Wm62mZ3786n12TAdomdNpcWGsNHzrCt+WCuKO27F45F2HPI1RE2oppcWCOmqLBtpIx90h+t6LgNsv51pD03c5VCIyjWtwvJ2F+vKeFrkKcIB5WzL5C10eIe9nZZaokPFrmuquSIOBaQko2p0Wr1qlJM2aNepDkkEO2eWzvf6Pfpi9TzQPXsGBlkb1vnWdlkAAap8q9g5CCagwdXpdy+J31pL6ThPmHPDR2VTGovxy0/npg5UYaMAwtjzaysrA3L/xYrQlO4iPxdVRJEAdyDbdgSwRqHszPg==",
+  "gzsig": "o/7thxNd8ETuF7tPpHohdauLaRZNQaBmhd+7GCmPPQIyGZ6Dexa0BY2jH4bIE9Qt9shrj+FKfcVyQrn6KwyHm/UHYObxMWCRp30V7FU92tO+PFICTum41xHAfjZe1TL8F4o2HBUF6h3gDOaab2GetzXdfkI0FVGXIYfCD6ji6EpsDWrhLtyBFySZCf/7Rm+3NZX2I2S+ZOhMeCrmpftLSm9tX1iNmAfpWIfo0TYF2wSYYGAgNQRCza5g5VwJ8LiBrM7AXDq5BjNDT2blD6zrEpkJPBsxjjPoV5WgO32jMbO/s6SiO92/QK6EYgT47xtFE448mP4EeCNzKiHtqHLL1g==",
   "panel": "panel-96b61c980a72b462c7e774da.html.gz",
   "psri": "sha256-lrYcmApytGLH53Taw0Gf8a6YbDcH5RS2HpVFU9lrHkc=",
   "notes": {
     "en": [
-      "Indoor air warnings and advice"
+      "Indoor air face, Sensor tab, air warnings"
     ],
     "pt": [
-      "Indoor air warnings and advice"
+      "Indoor air face, Sensor tab, air warnings"
     ],
     "es": [
-      "Indoor air warnings and advice"
+      "Indoor air face, Sensor tab, air warnings"
     ]
   }
 }
