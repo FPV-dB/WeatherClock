@@ -1,5 +1,7 @@
 # Air Sensor (BME680 + ESP32)
 
+**It's just an ESP32 board with a BME680 sensor soldered on: 4 wires, no other parts.** Plug it into any USB charger, flash the sketch below, and it joins your Wi-Fi.
+
 A small indoor air sensor for the Weather Clock. It measures air quality (IAQ), CO2, VOC,
 temperature, humidity and pressure, and shows them on its own web page at
 **http://airsensor.local**. Weather Clocks on the same Wi-Fi read it by themselves and show it on
