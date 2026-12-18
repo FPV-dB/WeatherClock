@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air Sensor</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0d0b;--card:#1a1714;--card2:#221e1a;--line:#2e2924;
+  --ink:#f3ece3;--ink2:#b9ad9f;--ink3:#7f7468;
+  --amber:#f0a43a;--amber2:#f7c27a;
+  --good:#4cc38a;--fair:#c9cf4b;--warn:#f0a43a;--bad:#ec6a4c;--worse:#d0457a;--worst:#9a5fd0;
+  --num:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:22px 22px 18px;border-radius:18px;
+  background:radial-gradient(120% 140% at 0% 0%,#3a2a17 0%,#1d1712 45%,#14110e 100%);border:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber2)}
+h1{font:italic 400 34px/1.1 var(--serif);margin:6px 0 4px}
+.sub{color:var(--ink2);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px);font-family:var(--num);font-size:15px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good)}
+.dot.off{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+h2{font:italic 400 21px var(--serif);margin:30px 0 12px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hero{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:14px;margin-top:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.gauge{position:relative;text-align:center;padding-bottom:10px}
+.gauge svg{width:100%;max-width:300px;display:block;margin:0 auto}
+.gauge .big{position:absolute;left:0;right:0;top:34%;text-align:center}
+.big .v{font:300 58px/1 var(--num)}
+.big .l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-top:4px}
+.verdict{font:italic 20px var(--serif);margin-top:2px}
+.acc{display:inline-flex;gap:4px;align-items:center;margin-top:8px;font-size:13px;color:var(--ink2)}
+.acc i{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.acc i.on{background:var(--amber)}
+.scale{display:flex;gap:2px;margin:14px 4px 4px}
+.scale span{flex:1;height:6px;border-radius:3px}
+.scale-l{display:flex;justify-content:space-between;font:11px var(--num);color:var(--ink3);margin:0 4px}
+.air{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;min-width:0}
+.tile .n{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.tile .v{font:300 36px/1.1 var(--num);margin-top:6px;white-space:nowrap}
+.tile .v small{font-size:15px;color:var(--ink2);margin-left:4px}
+.tile .x{font-size:13px;color:var(--ink2);margin-top:4px}
+.tile .x b{font:600 13px var(--num);color:var(--ink)}
+.bar{height:5px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button,.btn{font:inherit;font-size:13px;color:var(--ink2);background:var(--card2);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;cursor:pointer}
+.tabs button.on{color:#1a1208;background:var(--amber);border-color:var(--amber)}
+.chartbox{position:relative}
+canvas{width:100%;height:240px;display:block}
+.tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:8px;
+  padding:6px 9px;font:13px var(--num);white-space:nowrap;display:none}
+.chart-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.chart-h .s{font:13px var(--num);color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-family:var(--num);color:var(--ink)}
+td:first-child{color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px}
+input,select{width:100%;font:15px var(--num);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.btn.p{background:var(--amber);color:#1a1208;border-color:var(--amber);font-weight:600}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--ink3);margin-top:8px}
+.msg{font-size:13px;color:var(--amber2);margin-top:8px;min-height:1em}
+/* plain-language summary and tips */
+.now{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;border-left:4px solid var(--good)}
+.now .face{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:rgba(76,195,138,.12)}
+.now h3{font:italic 400 26px/1.15 var(--serif);margin:2px 0 4px}
+.now .why{color:var(--ink2);font-size:15px}
+.now ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.now li{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.now li b{display:block;font-size:15px;color:var(--ink)}.now li span{color:var(--ink2)}
+.now li i{font-style:normal;font-size:20px;line-height:1.2}
+.now.warn{border-left-color:var(--warn)}.now.warn .face{background:rgba(240,164,58,.14)}
+.now.bad{border-left-color:var(--bad)}.now.bad .face{background:rgba(236,106,76,.16);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(236,106,76,0)}0%,100%{box-shadow:0 0 0 0 rgba(236,106,76,.45)}}
+.alertbar{display:none;margin-top:14px;padding:12px 16px;border-radius:14px;font-weight:600;align-items:center;gap:12px;flex-wrap:wrap}
+.alertbar.on{display:flex}.alertbar.warn{background:#3a2a12;border:1px solid #6b4a1c;color:#f7c27a}.alertbar.bad{background:#3d1712;border:1px solid #7a2c20;color:#ffb3a3}
+.alertbar span{flex:1;min-width:200px}
+.alertbar label{display:flex;align-items:center;gap:6px;margin:0;font-weight:400;font-size:13px;color:inherit}.alertbar input{width:auto}
+details.more{margin-top:30px}details.more summary{cursor:pointer;font:italic 400 21px var(--serif);list-style:none;display:flex;align-items:center;gap:12px}
+details.more summary::after{content:"";flex:1;height:1px;background:var(--line)}details.more summary::before{content:"▸";font-style:normal;color:var(--ink3);font-size:15px}
+details.more[open] summary::before{content:"▾"}details.more .grid{margin-top:12px}
+.air.two-only{grid-template-columns:repeat(2,1fr)}
+footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="kicker" id="date">Indoor air</div>
+    <h1 id="name">Air Sensor</h1>
+    <div class="sub" id="headline">Waiting for the first reading…</div>
+  </div>
+  <div class="pill"><span class="dot" id="live"></span><span id="clock">--:--</span></div>
+</header>
+
+<div class="alertbar" id="alert"><span id="alertt"></span>
+  <label><input type="checkbox" id="chime"> Play a sound when the air turns bad</label></div>
+
+<div class="card now" id="now">
+  <div class="face" id="nowface">…</div>
+  <div><h3 id="nowt">Checking the air…</h3><div class="why" id="nowwhy">The first reading arrives in a few seconds.</div>
+  <ul id="tips"></ul></div>
+</div>
+
+<div class="hero">
+  <div class="card gauge">
+    <svg viewBox="0 0 200 150" id="gsvg"></svg>
+    <div class="big"><div class="v" id="iaq">--</div><div class="l">Air quality index</div></div>
+    <div class="verdict" id="verdict">Warming up</div>
+    <div class="acc" title="How well the sensor knows your room (0 to 3)"><span id="acct">Calibrating</span><i></i><i></i><i></i></div>
+    <div class="scale" id="scale"></div>
+    <div class="scale-l"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>300</span><span>500</span></div>
+  </div>
+  <div class="air">
+    <div class="tile"><div class="n">CO₂ equivalent</div><div class="v"><span id="co2">--</span><small>ppm</small></div>
+      <div class="x" id="co2x">Estimated from VOCs</div><div class="bar"><i id="co2b" style="width:0"></i></div></div>
+    <div class="tile"><div class="n">Breath VOC</div><div class="v"><span id="voc">--</span><small>ppm</small></div>
+      <div class="x" id="vocx">Volatile organic compounds</div><div class="bar"><i id="vocb" style="width:0"></i></div></div>
+    <div class="tile"><div class="n">Temperature</div><div class="v"><span id="t">--</span><small id="tu">°C</small></div>
+      <div class="x" id="tx">Feels like <b id="feels">--</b></div></div>
+    <div class="tile"><div class="n">Humidity</div><div class="v"><span id="h">--</span><small>%</small></div>
+      <div class="x" id="hx">Relative humidity</div><div class="bar"><i id="hb" style="width:0"></i></div></div>
+  </div>
+</div>
+
+<h2>Weather inside</h2>
+<div class="grid">
+  <div class="tile"><div class="n">Pressure</div><div class="v"><span id="p">--</span><small id="pu">hPa</small></div>
+    <div class="x" id="ptr">--</div></div>
+  <div class="tile"><div class="n">Dew point</div><div class="v"><span id="dew">--</span><small id="du">°C</small></div>
+    <div class="x" id="dewx">--</div></div>
+</div>
+
+<details class="more"><summary>More detail, for the curious</summary>
+<div class="grid">
+  <div class="tile"><div class="n">Gas resistance</div><div class="v"><span id="gas">--</span><small>kΩ</small></div>
+    <div class="x">The raw sensor value. Higher means cleaner air</div><div class="bar"><i id="gasb" style="width:0"></i></div></div>
+  <div class="tile"><div class="n">Gas percentage</div><div class="v"><span id="gpct">--</span><small>%</small></div>
+    <div class="x">Compared with the cleanest air seen. Close to 100 is clean</div><div class="bar"><i id="gpctb" style="width:0"></i></div></div>
+  <div class="tile"><div class="n">Absolute humidity</div><div class="v"><span id="ah">--</span><small>g/m³</small></div>
+    <div class="x">Water in each cubic metre of air</div></div>
+  <div class="tile"><div class="n">Sea-level pressure</div><div class="v"><span id="slp">--</span><small id="pu2">hPa</small></div>
+    <div class="x" id="slpx">--</div></div>
+  <div class="tile"><div class="n">Altitude</div><div class="v"><span id="alt">--</span><small>m</small></div>
+    <div class="x">From pressure (standard atmosphere)</div></div>
+  <div class="tile"><div class="n">Static IAQ</div><div class="v"><span id="siaq">--</span></div>
+    <div class="x">Air quality without the auto-scaling, for a sensor that never moves</div></div>
+</div>
+</details>
+
+<h2>Last 24 hours</h2>
+<div class="card">
+  <div class="tabs" id="tabs"></div>
+  <div class="chart-h"><div id="chT" style="font:italic 18px var(--serif)">--</div><div class="s" id="chS"></div></div>
+  <div class="chartbox"><canvas id="ch"></canvas><div class="tip" id="tip"></div></div>
+</div>
+
+<div class="two">
+<div>
+<h2>Sensor</h2>
+<div class="card"><table id="info"></table></div>
+</div>
+<div>
+<h2>Settings</h2>
+<div class="card">
+  <form id="sf">
+    <label>Sensor name</label><input name="name" id="sName" maxlength="31">
+    <label>Temperature correction (°C subtracted, for heat from the ESP32)</label><input name="offset" id="sOff" type="number" step="0.1" min="0" max="15">
+    <label>Height above sea level (m), for sea-level pressure</label><input name="elev" id="sElev" type="number" step="1" min="-400" max="9000">
+    <label>Units on this screen</label>
+    <select id="sUnits"><option value="m">°C and hPa</option><option value="i">°F and inHg</option></select>
+    <div class="row"><button class="btn p" type="submit">Save</button>
+      <button class="btn" type="button" id="dl">Download CSV</button>
+      <button class="btn" type="button" id="wifi">Change Wi-Fi</button></div>
+    <div class="msg" id="smsg"></div>
+    <div class="note">Saving a new temperature correction restarts the sensor. Air quality calibration is kept.</div>
+  </form>
+</div>
+</div>
+</div>
+
+<footer>BME680 on ESP32 · readings every 3 seconds · history every minute</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEMO=location.protocol==='file:'||/demo/.test(location.search);
+let D=null,H=null,units=localStorage.units||'m',tab=localStorage.tab||'iaq',lastOk=0;
+
+const BANDS=[[50,'#4cc38a','Excellent'],[100,'#9ccc52','Good'],[150,'#c9cf4b','Lightly polluted'],
+  [200,'#f0a43a','Moderately polluted'],[250,'#ec6a4c','Heavily polluted'],[350,'#d0457a','Severely polluted'],[500,'#9a5fd0','Extremely polluted']];
+const band=v=>BANDS.find(b=>v<=b[0])||BANDS[BANDS.length-1];
+
+const SER={
+  iaq:{n:'Air quality index',u:'',d:0},
+  co2:{n:'CO₂ equivalent',u:' ppm',d:0},
+  voc:{n:'Breath VOC',u:' ppm',d:2},
+  t:{n:'Temperature',u:'°',d:1,cv:'t'},
+  h:{n:'Humidity',u:'%',d:1},
+  p:{n:'Pressure',u:'',d:1,cv:'p'},
+  gas:{n:'Gas resistance',u:' kΩ',d:1}
+};
+
+function cT(c){return units==='i'?c*9/5+32:c}
+function cTd(c){return units==='i'?c*9/5:c}
+function cP(h){return units==='i'?h*0.0295300:h}
+function fx(v,d){return v==null||isNaN(v)?'--':(+v).toFixed(d)}
+function tU(){return units==='i'?'°F':'°C'}
+function pU(){return units==='i'?'inHg':'hPa'}
+function pD(){return units==='i'?2:1}
+
+/* ---------- gauge ---------- */
+function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[s,e]=[p(a0),p(a1)];
+  return `M${s[0].toFixed(2)} ${s[1].toFixed(2)} A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${e[0].toFixed(2)} ${e[1].toFixed(2)}`}
+const A0=Math.PI*0.8,A1=Math.PI*2.2;
+// non-linear scale so the common 0-200 range gets most of the arc
+const STOPS=[0,50,100,150,200,300,500],POS=[0,.18,.36,.52,.66,.83,1];
+function pos(v){v=Math.max(0,Math.min(500,v));for(let i=1;i<STOPS.length;i++)if(v<=STOPS[i]){const f=(v-STOPS[i-1])/(STOPS[i]-STOPS[i-1]);return POS[i-1]+f*(POS[i]-POS[i-1])}return 1}
+function drawGauge(v){
+  let s='';let prev=0;
+  BANDS.forEach(b=>{const a=A0+(A1-A0)*pos(prev)+0.02,e=A0+(A1-A0)*pos(b[0])-0.02;
+    s+=`<path d="${arc(100,92,74,a,e)}" stroke="${b[1]}" stroke-opacity=".28" stroke-width="12" fill="none" stroke-linecap="round"/>`;prev=b[0]});
+  if(v!=null){const e=A0+(A1-A0)*pos(v);const c=band(v)[1];
+    s+=`<path d="${arc(100,92,74,A0,Math.max(A0+0.01,e))}" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${c}88)"/>`;
+    const x=100+74*Math.cos(e),y=92+74*Math.sin(e);
+    s+=`<circle cx="${x}" cy="${y}" r="9" fill="#0f0d0b" stroke="${c}" stroke-width="3"/>`}
+  $('gsvg').innerHTML=s;
+}
+$('scale').innerHTML=BANDS.map((b,i)=>`<span style="background:${b[1]};flex:${STOPS[i+1]? (POS[i+1]-POS[i]):.17}" title="${b[2]}"></span>`).join('');
+
+/* ---------- live data ---------- */
+function show(d){
+  D=d;lastOk=Date.now();
+  $('name').textContent=d.name||'Air Sensor';document.title=(d.name||'Air Sensor');
+  const ok=d.iaqAcc>0;
+  drawGauge(d.iaq);
+  $('iaq').textContent=fx(d.iaq,0);
+  const b=band(d.iaq);
+  $('verdict').textContent=ok?b[2]:'Calibrating';$('verdict').style.color=ok?b[1]:'var(--ink2)';
+  const acct=['Calibrating','Still learning your room','Nearly learned','Fully calibrated'][d.iaqAcc|0];
+  $('acct').textContent=acct;
+  document.querySelectorAll('.acc i').forEach((e,i)=>e.classList.toggle('on',i<d.iaqAcc));
+  $('co2').textContent=fx(d.co2,0);$('co2b').style.width=Math.min(100,(d.co2-400)/16)+'%';
+  $('co2x').textContent=d.co2<800?'Fresh air':d.co2<1200?'Fine, open a window soon':d.co2<2000?'Stuffy, ventilate':'Poor, ventilate now';
+  $('voc').textContent=fx(d.voc,2);$('vocb').style.width=Math.min(100,d.voc*10)+'%';
+  $('gas').textContent=fx(d.gas/1000,1);$('gasb').style.width=Math.min(100,d.gas/3000)+'%';
+  $('gpct').textContent=fx(d.gasPct,0);$('gpctb').style.width=Math.max(0,Math.min(100,d.gasPct||0))+'%';
+  $('t').textContent=fx(cT(d.t),1);$('tu').textContent=tU();$('feels').textContent=fx(cT(d.feels),1)+tU();
+  $('h').textContent=fx(d.h,1);$('hb').style.width=d.h+'%';
+  $('hx').textContent=d.h<30?'Dry':d.h<=60?'Comfortable':d.h<=70?'Humid':'Very humid';
+  $('dew').textContent=fx(cT(d.dew),1);$('du').textContent=tU();
+  $('dewx').textContent=d.dew<10?'Dry feel':d.dew<16?'Comfortable':d.dew<20?'Sticky':'Muggy';
+  $('ah').textContent=fx(d.ah,1);
+  $('p').textContent=fx(cP(d.p),pD());$('pu').textContent=pU();$('pu2').textContent=pU();
+  $('slp').textContent=fx(cP(d.slp),pD());
+  $('slpx').textContent=d.elev?`Corrected for ${d.elev} m`:'Set your height in Settings';
+  if(d.trend3h==null)$('ptr').textContent='The 3-hour trend shows after 3 hours';
+  else{const t=cP(d.trend3h);$('ptr').textContent=(d.trend3h>=1?'▲ Rising, ':d.trend3h<=-1?'▼ Falling, ':'● Steady, ')+(t>0?'+':'')+t.toFixed(pD())+' '+pU()+' in 3 hours'+(d.trend3h<=-2?'. Weather may turn wet':d.trend3h>=2?'. Weather usually settling':'')}
+  $('alt').textContent=fx(d.alt,0);
+  $('siaq').textContent=fx(d.siaq,0);
+  advise(d);
+  $('headline').textContent=`${fx(cT(d.t),1)}${tU()} · ${fx(d.h,0)}% humidity · ${ok?b[2].toLowerCase()+' air':'air quality calibrating'}`;
+  const up=d.up|0,ud=Math.floor(up/86400),uh=Math.floor(up%86400/3600),um=Math.floor(up%3600/60);
+  const rows=[
+    ['IAQ accuracy',`${d.iaqAcc} of 3`],
+    ['Stabilisation',d.stab?'Done':'In progress'],
+    ['Run-in',d.runin?'Done':'In progress'],
+    ['Raw temperature',fx(cT(d.tRaw),2)+tU()],
+    ['Raw humidity',fx(d.hRaw,2)+'%'],
+    ['Compensated gas',fx(d.gasComp,2)],
+    ['Temperature correction','−'+fx(cTd(d.offset),1)+tU()],
+    ['Sensor',`${d.chip||'BME680'} at ${d.addr} (SDA ${d.sda}, SCL ${d.scl})`],
+    ['BSEC library',d.bsec],
+    ['Wi-Fi',`${d.ssid||''} · ${d.rssi} dBm`],
+    ['Address',`${d.host}.local · ${d.ip}`],
+    ['Uptime',(ud?ud+'d ':'')+uh+'h '+um+'m'],
+    ['Free memory',Math.round(d.heap/1024)+' KB'],
+  ];
+  $('info').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  if(!$('sName').matches(':focus')&&!sfInit){$('sName').value=d.name;$('sOff').value=d.offset;$('sElev').value=d.elev;sfInit=1}
+}
+let sfInit=0;
+
+/* ---------- plain-language advice and alerts ---------- */
+// Each problem: how bad (1 = worth fixing, 2 = act now), a short title, why, and what to do.
+function problems(d){
+  const p=[],cal=d.iaqAcc>0;
+  if(d.co2>=1500)p.push({lv:2,k:'co2',t:'The air is stale',why:`CO₂ is ${fx(d.co2,0)} ppm. Above 1500 most people feel tired and find it hard to focus.`,
+    tips:[['🪟','Open a window or door now','5 to 10 minutes of fresh air brings it back down fast, even in winter.'],['🌀','Get air moving','Turn on a fan or the air-con on fresh-air mode, or leave the door open.']]});
+  else if(d.co2>=1000)p.push({lv:1,k:'co2',t:'The air is getting stuffy',why:`CO₂ is ${fx(d.co2,0)} ppm. Fresh indoor air is under 800.`,
+    tips:[['🪟','Air the room out','Open a window for 10 minutes, or crack one open and leave it.'],['🚪','Open the door','A closed room with people in it fills up with CO₂ quickly.']]});
+  if(cal&&d.voc>=3)p.push({lv:2,k:'voc',t:'Strong fumes or smells in the air',why:`Volatile organic compounds are high (${fx(d.voc,1)} ppm).`,
+    tips:[['🔍','Find the source','Cooking, cleaning sprays, paint, glue, nail polish, candles, air fresheners or a new piece of furniture.'],['🪟','Ventilate','Open windows on two sides of the house for a through draught, and run the kitchen or bathroom fan.']]});
+  else if(cal&&d.voc>=1)p.push({lv:1,k:'voc',t:'A few fumes in the air',why:`Volatile organic compounds are a bit raised (${fx(d.voc,2)} ppm).`,
+    tips:[['🍳','Usual causes','Cooking, cleaning products, perfume, candles or air fresheners.'],['🪟','Let it out','Run the range hood or open a window for a while.']]});
+  if(cal&&d.iaq>150&&!p.length)p.push({lv:d.iaq>200?2:1,k:'iaq',t:'Air quality is poor',why:`The air quality index is ${fx(d.iaq,0)} (${band(d.iaq)[2].toLowerCase()}).`,
+    tips:[['🪟','Ventilate','Open a window for 10 minutes and run any exhaust fans.'],['🔍','Look for a source','Cooking, smoke, cleaning products or fresh paint.']]});
+  if(d.h>70)p.push({lv:d.h>80?2:1,k:'hum',t:'Too humid',why:`Humidity is ${fx(d.h,0)}%. Above 60 for long periods lets mould and dust mites grow.`,
+    tips:[['💨','Dry the air','Run the bathroom fan after showers, use a dehumidifier or the air-con dry mode.'],['👕','Dry washing outside','Clothes drying indoors adds litres of water to the air.']]});
+  else if(d.h>60)p.push({lv:1,k:'hum',t:'A bit humid',why:`Humidity is ${fx(d.h,0)}%. 40 to 60 is the comfortable range.`,
+    tips:[['💨','Let the moisture out','Run exhaust fans when cooking and showering, and open a window for a while.']]});
+  else if(d.h<25)p.push({lv:1,k:'hum',t:'The air is very dry',why:`Humidity is ${fx(d.h,0)}%. Dry air can irritate eyes, skin and throat.`,
+    tips:[['💧','Add some moisture','A humidifier, a bowl of water near a heater, or indoor plants help.'],['🌡️','Go easy on the heating','Heating dries the air out. A slightly lower setting helps.']]});
+  if(d.t>=28)p.push({lv:d.t>=31?2:1,k:'temp',t:'It is hot inside',why:`It is ${fx(cT(d.t),1)}${tU()} inside.`,
+    tips:[['🌙','Cool it down','Close blinds on the sunny side, run a fan, and open up when it is cooler outside.']]});
+  else if(d.t<=16)p.push({lv:1,k:'temp',t:'It is cold inside',why:`It is ${fx(cT(d.t),1)}${tU()} inside.`,
+    tips:[['🧥','Warm up','Close doors to unused rooms and let the sun in during the day.']]});
+  return p.sort((a,b)=>b.lv-a.lv);
+}
+let alertLv=0,AC=null;
+function advise(d){
+  const p=problems(d),lv=p.length?p[0].lv:0,now=$('now');
+  now.className='card now'+(lv==2?' bad':lv==1?' warn':'');
+  if(!p.length){
+    $('nowface').textContent=d.iaqAcc>0?'😊':'🌱';
+    $('nowt').textContent=d.iaqAcc>0?'The air is good. Nothing to do':'Looking good so far';
+    $('nowwhy').textContent=d.iaqAcc>0?`Fresh air (CO₂ ${fx(d.co2,0)} ppm), comfortable humidity and temperature.`
+      :'The sensor is still learning your room, so the air quality score settles over the next hours. CO₂, temperature and humidity are fine.';
+    $('tips').innerHTML=`<li><i>💡</i><div><b>Keep it that way</b><span>Air the house out for 5 to 10 minutes once or twice a day, and run the range hood when cooking.</span></div></li>`;
+  }else{
+    $('nowface').textContent=lv==2?'😷':'😐';
+    $('nowt').textContent=p[0].t+(p.length>1?` (and ${p.length-1} more)`:'');
+    $('nowwhy').textContent=p.map(x=>x.why).join(' ');
+    const seen=new Set(),tips=[];p.forEach(x=>x.tips.forEach(t=>{if(!seen.has(t[1])){seen.add(t[1]);tips.push(t)}}));
+    $('tips').innerHTML=tips.slice(0,3).map(t=>`<li><i>${t[0]}</i><div><b>${t[1]}</b><span>${t[2]}</span></div></li>`).join('');
+  }
+  const a=$('alert');a.className='alertbar'+(lv?' on '+(lv==2?'bad':'warn'):'');
+  $('alertt').textContent=lv?(lv==2?'⚠️ ':'')+p[0].t+'. '+p[0].tips[0][1]+'.':'';
+  document.title=(lv==2?'⚠️ ':'')+(d.name||'Air Sensor');
+  if(lv==2&&alertLv<2&&$('chime').checked)chime();
+  alertLv=lv;
+}
+function chime(){try{AC=AC||new AudioContext();[0,.25].forEach((t,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=i?660:880;
+  g.gain.setValueAtTime(.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.4);
+  o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.45)})}catch(e){}}
+$('chime').checked=localStorage.chime==='1';$('chime').onchange=e=>{localStorage.chime=e.target.checked?'1':'0';if(e.target.checked)chime()};
+
+async function poll(){
+  try{
+    const d=DEMO?demoNow():await (await fetch('/api/data',{cache:'no-store'})).json();
+    if(d.found===false){$('headline').textContent='No BME680 found. Check the solder joints, then press EN to restart.';}else if(d.ready===false){$('headline').textContent='Sensor warming up, first reading in a few seconds…';}else show(d);
+  }catch(e){}
+  $('live').classList.toggle('off',Date.now()-lastOk>12000);
+}
+async function loadHist(){
+  try{H=DEMO?demoHist():await (await fetch('/api/history',{cache:'no-store'})).json();drawChart()}catch(e){}
+}
+
+/* ---------- chart ---------- */
+$('tabs').innerHTML=Object.keys(SER).map(k=>`<button data-k="${k}">${SER[k].n.replace(' equivalent','')}</button>`).join('');
+$('tabs').onclick=e=>{const k=e.target.dataset.k;if(k){tab=localStorage.tab=k;drawChart()}};
+const cv=$('ch'),ctx=cv.getContext('2d');let pts=[];
+function series(){
+  if(!H)return[];const s=SER[tab],a=H[tab]||[];const now=H.now||(Date.now()/1000-(H.ago||0));
+  return a.map((v,i)=>{if(v==null)return null;
+    let y=v; if(s.cv==='t')y=cT(v); if(s.cv==='p')y=cP(v); if(tab==='gas')y=v/1000;
+    return{x:now-(a.length-1-i)*H.step,y}}).filter(Boolean);
+}
+function drawChart(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===tab));
+  const s=SER[tab];const u=s.cv==='t'?tU():s.cv==='p'?' '+pU():s.u;const dd=s.cv==='p'?pD():s.d;
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,Hh);
+  const data=series();pts=[];
+  $('chT').textContent=s.n;
+  if(data.length<2){$('chS').textContent='Collecting… a point is saved every minute';ctx.fillStyle='#7f7468';ctx.font='14px system-ui';ctx.fillText('No history yet',12,Hh/2);return}
+  let lo=Math.min(...data.map(p=>p.y)),hi=Math.max(...data.map(p=>p.y));
+  $('chS').textContent=`Low ${lo.toFixed(dd)}${u} · High ${hi.toFixed(dd)}${u}`;
+  if(hi-lo<1e-6){hi+=1;lo-=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const L=46,R=10,T=10,B=24,x0=data[0].x,x1=data[data.length-1].x;
+  const X=x=>L+(x-x0)/(x1-x0||1)*(W-L-R),Y=y=>T+(1-(y-lo)/(hi-lo))*(Hh-T-B);
+  ctx.font='11px Outfit,system-ui';ctx.fillStyle='#7f7468';ctx.strokeStyle='#2e2924';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);ctx.beginPath();ctx.moveTo(L,y+.5);ctx.lineTo(W-R,y+.5);ctx.stroke();ctx.fillText(v.toFixed(dd>1?1:dd>0&&hi-lo<5?1:0),4,y+4)}
+  for(let h=0;h<=24;h+=6){const t=x1-(24-h)*3600;if(t<x0)continue;const d=new Date(t*1000);ctx.fillText(h===24?'now':d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'),X(t)-14,Hh-6)}
+  const g=ctx.createLinearGradient(0,T,0,Hh-B);g.addColorStop(0,'rgba(240,164,58,.28)');g.addColorStop(1,'rgba(240,164,58,0)');
+  ctx.beginPath();data.forEach((p,i)=>{const x=X(p.x),y=Y(p.y);pts.push({x,y,p});i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.strokeStyle='#f0a43a';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+  ctx.lineTo(X(x1),Hh-B);ctx.lineTo(X(x0),Hh-B);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  cv._u=u;cv._d=dd;
+}
+cv.onmousemove=cv.ontouchmove=e=>{
+  if(!pts.length)return;const r=cv.getBoundingClientRect(),ex=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  let best=pts[0];for(const q of pts)if(Math.abs(q.x-ex)<Math.abs(best.x-ex))best=q;
+  drawChart();ctx.strokeStyle='#b9ad9f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(best.x+.5,10);ctx.lineTo(best.x+.5,cv.clientHeight-24);ctx.stroke();
+  ctx.beginPath();ctx.arc(best.x,best.y,5,0,7);ctx.fillStyle='#0f0d0b';ctx.fill();ctx.strokeStyle='#f0a43a';ctx.lineWidth=2;ctx.stroke();
+  const d=new Date(best.p.x*1000),tip=$('tip');tip.style.display='block';
+  tip.textContent=`${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}  ${best.p.y.toFixed(cv._d)}${cv._u}`;
+  tip.style.left=Math.min(best.x+10,r.width-tip.offsetWidth-4)+'px';tip.style.top=Math.max(0,best.y-36)+'px';
+};
+cv.onmouseleave=()=>{$('tip').style.display='none';drawChart()};
+addEventListener('resize',drawChart);
+
+/* ---------- settings ---------- */
+$('sUnits').value=units;
+$('sUnits').onchange=e=>{units=localStorage.units=e.target.value;if(D)show(D);drawChart()};
+$('sf').onsubmit=async e=>{e.preventDefault();$('smsg').textContent='Saving…';
+  try{const r=await fetch('/api/settings',{method:'POST',body:new URLSearchParams(new FormData($('sf')))});
+    const j=await r.json();$('smsg').textContent=j.restart?'Saved. Restarting, back in about 10 seconds…':'Saved.';sfInit=0}
+  catch(_){$('smsg').textContent='Could not save.'}};
+$('wifi').onclick=async()=>{if(!confirm('Forget this Wi-Fi and open the "AirSensor-Setup" hotspot?'))return;
+  await fetch('/api/wifi-reset',{method:'POST'}).catch(()=>0);$('smsg').textContent='Join the AirSensor-Setup Wi-Fi to pick a new network.'};
+$('dl').onclick=()=>{location.href=DEMO?'#':'/api/history.csv'};
+
+/* ---------- clock ---------- */
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
+tick();setInterval(tick,10000);
+
+/* ---------- demo data (only when opened as a file) ---------- */
+function wave(i,a,b,ph){return a+b*Math.sin(i/1440*2*Math.PI+ph)}
+function demoHist(){const n=1440,o={step:60,now:Date.now()/1000,iaq:[],co2:[],voc:[],t:[],h:[],p:[],gas:[]};
+  for(let i=0;i<n;i++){const k=Math.max(0,Math.sin((i-1080)/90))*90;
+    o.iaq.push(+(wave(i,48,14,1)+k+Math.random()*4).toFixed(0));o.co2.push(+(wave(i,560,90,1)+k*6).toFixed(0));
+    o.voc.push(+(wave(i,.7,.25,1)+k/80).toFixed(2));o.t.push(+wave(i,21.8,2.1,-1.2).toFixed(1));
+    o.h.push(+wave(i,48,6,2).toFixed(1));o.p.push(+(1016.4-i/1440*3.1+Math.sin(i/200)*.3).toFixed(1));
+    o.gas.push(Math.round(wave(i,148000,22000,4)-k*600))}return o}
+const DM=(location.search.match(/demo=(\w+)/)||[])[1];
+let dk=0;function demoNow(){dk++;const bad=DM==='stuffy';return{ready:true,name:'Office Air',iaq:bad?168:67+Math.sin(dk/5)*2,siaq:61,iaqAcc:3,co2:bad?1620:642,voc:bad?1.4:.86,gas:141200,gasComp:5.12,gasPct:78,
+  t:22.4,tRaw:25.63,h:46.8,hRaw:41.2,p:1013.3,slp:1019.3,trend3h:-0.9,alt:48,elev:50,dew:10.6,ah:9.3,feels:21.0,
+  stab:1,runin:1,offset:1.3,chip:'BME680',addr:'0x77',sda:21,scl:22,bsec:'2.6.1.0',ssid:'Home Wi-Fi',rssi:-58,host:'airsensor',ip:'10.0.0.42',up:200000,heap:182000}}
+
+drawGauge(null);poll();loadHist();setInterval(poll,3000);setInterval(loadHist,60000);
+</script>
+</body>
+</html>
