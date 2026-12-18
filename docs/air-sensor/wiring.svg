@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="Helvetica,Arial,sans-serif">
+<rect width="760" height="420" fill="#16181d"/>
+<text x="380" y="40" fill="#f0a93b" font-size="24" font-style="italic" font-family="Georgia,serif" text-anchor="middle">Air Sensor wiring: 4 wires</text>
+<rect x="40" y="80" width="230" height="300" rx="10" fill="#1d3b5a" stroke="#4a7aa8" stroke-width="2"/>
+<rect x="95" y="95" width="120" height="80" rx="4" fill="#9aa3ad"/><text x="155" y="140" font-size="14" text-anchor="middle" fill="#222">ESP32</text>
+<text x="155" y="360" font-size="15" text-anchor="middle" fill="#cfe0f0">ESP32 Dev board</text>
+<rect x="125" y="380" width="60" height="18" rx="3" fill="#888"/><text x="155" y="414" font-size="12" text-anchor="middle" fill="#9aa">USB (power)</text>
+<rect x="510" y="150" width="200" height="170" rx="10" fill="#5a2a6e" stroke="#9a5ab8" stroke-width="2"/>
+<rect x="590" y="215" width="40" height="40" rx="3" fill="#c9c9c9"/>
+<text x="610" y="300" font-size="15" text-anchor="middle" fill="#ead6f5">BME680 board</text>
+<g font-size="15" font-weight="bold">
+<g id="w"></g>
+<line x1="270" y1="200" x2="510" y2="180" stroke="#e53935" stroke-width="5"/>
+<line x1="270" y1="235" x2="510" y2="210" stroke="#9e9e9e" stroke-width="5"/>
+<line x1="270" y1="270" x2="510" y2="240" stroke="#2e86de" stroke-width="5"/>
+<line x1="270" y1="305" x2="510" y2="270" stroke="#f0c419" stroke-width="5"/>
+<g fill="#fff"><circle cx="270" cy="200" r="6"/><circle cx="270" cy="235" r="6"/><circle cx="270" cy="270" r="6"/><circle cx="270" cy="305" r="6"/>
+<circle cx="510" cy="180" r="6"/><circle cx="510" cy="210" r="6"/><circle cx="510" cy="240" r="6"/><circle cx="510" cy="270" r="6"/></g>
+<g fill="#fff" text-anchor="end"><text x="258" y="205">3V3</text><text x="258" y="240">GND</text><text x="258" y="275">GPIO 21</text><text x="258" y="310">GPIO 22</text></g>
+<g fill="#fff"><text x="522" y="185">VCC</text><text x="522" y="215">GND</text><text x="522" y="245">SDA</text><text x="522" y="275">SCL</text></g>
+</g>
+<text x="380" y="66" font-size="13" fill="#9aa" text-anchor="middle">Use 3V3, not 5V. Other pins work too: the sketch finds them by itself.</text>
+</svg>
