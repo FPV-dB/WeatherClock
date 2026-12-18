@@ -466,6 +466,7 @@ nav button[hidden],[hidden]{display:none!important}
   <small style="display:block;margin:4px 0 0">The clock reads the sensor itself every minute. Leave airsensor.local unless you renamed it. An IP address works too. Type off if you have no sensor.</small>
   <form class="aqhost" onsubmit="event.preventDefault();aqSave()"><input id="aqh" maxlength="39" placeholder="airsensor.local" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn p">Save</button></form>
   <small id="aqst" style="display:block;margin-top:8px"></small>
+  <label style="margin-top:10px">Show indoor temperature on Weather, Matrix and Scene<input id="aqin" type="checkbox" onchange="aqIndoor(this.checked)"></label>
   <a id="aqopen" class="btn" style="display:block;text-align:center;margin-top:10px;text-decoration:none;color:inherit" target="_blank" rel="noopener">Open the sensor's page (24-hour charts)</a>
  </div>
 </section>
@@ -1027,6 +1028,7 @@ function aqLoad(first){clearTimeout(AQT);fetch('/api/airsensor').then(r=>r.json(
 function aqDraw(j,first){
  if(first||document.activeElement!=$('aqh'))$('aqh').value=j.host=='airsensor.local'?'':j.host;
  const host=j.host=='off'?'':(j.ip||j.host);$('aqopen').hidden=!host;if(host)$('aqopen').href='http://'+host+'/';
+ $('aqin').checked=j.indoor!==false;
  $('aqst').textContent=t('Status')+': '+t(j.state=='ok'?'Connected':j.state)+(j.ip?' · '+j.ip:'');
  const has=j.iaq!=null,ok=j.ok&&has;$('aqlive').classList.toggle('on',ok);
  $('aqage').textContent=has?t(ok?'Updated {0}':'Last reading {0}',ftAgo(j.age)):t('From the BME680 Air Sensor on your Wi-Fi');
@@ -1047,6 +1049,7 @@ function aqDraw(j,first){
  cell('Dew point',tc(j.dew),deg);
  const cc=j.co2<800?'#3ecf7a':j.co2<1000?'#b4dc3c':j.co2<1500?'#ff9628':'#ff4b3c';cell('CO2',j.co2,'ppm',Math.max(0,Math.min(1,(j.co2-400)/1600)),cc,j.co2<800?'Fresh':j.co2<1000?'OK':j.co2<1500?'Stuffy':'Open a window');
  const vc=j.voc<.5?'#3ecf7a':j.voc<1?'#b4dc3c':j.voc<3?'#ff9628':'#ff4b3c';cell('VOC',(+j.voc).toFixed(2),'ppm',Math.min(1,Math.log10(1+j.voc)/Math.log10(11)),vc,j.voc<.5?'Low':j.voc<1?'Normal':j.voc<3?'Raised':'High')}
+function aqIndoor(on){post('/api/airsensor',new URLSearchParams({indoor:on?1:0})).then(r=>toast(t(r.ok?'Saved':'Failed: ')+(r.ok?'':r.status)))}
 function aqSave(){const h=$('aqh').value.trim().toLowerCase();if(h&&!/^[a-z0-9.-]{1,39}$/.test(h)){toast(t('Use a name like airsensor.local, an IP address, or off'));return}
  post('/api/airsensor',new URLSearchParams({host:h})).then(r=>{toast(t(r.ok?'Saved':'Failed: ')+(r.ok?'':r.status));if(r.ok)setTimeout(()=>aqLoad(),4000)})}
 

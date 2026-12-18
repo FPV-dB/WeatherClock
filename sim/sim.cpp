@@ -129,10 +129,11 @@ static UiState base(int h, int m, int s) {
   }
   if (!getenv("SIM_AIR_NONE")) {  // weatherbox: Indoor air sample (IAQ 68 good, 23.4 C, 48%, 1016 hPa rising, CO2 640, VOC 0.84)
     static UiAirSensor air = {};
-    air = {234, 119, 48, 10162, 14, (uint16_t)(getenv("SIM_AIR_IAQ") ? atoi(getenv("SIM_AIR_IAQ")) : 68),
+    air = {(int16_t)(getenv("SIM_AIR_T") ? atoi(getenv("SIM_AIR_T")) : 234), 119, 48, 10162, 14, (uint16_t)(getenv("SIM_AIR_IAQ") ? atoi(getenv("SIM_AIR_IAQ")) : 68),
            (uint8_t)(getenv("SIM_AIR_ACC") ? atoi(getenv("SIM_AIR_ACC")) : 3),
            (uint16_t)(getenv("SIM_AIR_CO2") ? atoi(getenv("SIM_AIR_CO2")) : 640), 84, 1, 1};
     st.air = &air;
+    st.indoorOn = !getenv("SIM_NO_INDOOR");
   }
   {  // weatherbox: World clock / World weather sample (20 Oct: London BST, New York EDT, Tokyo, LA PDT...)
     static UiWorld wo = {};

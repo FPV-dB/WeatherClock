@@ -44,6 +44,15 @@ static void paintWeather(void *c) {
   char tv[8];
   snprintf(tv, sizeof tv, "%d", (int)lroundf(s.wx.t));
   outfitNum(166, 46, 58, tv, TEXT, BG, 'o');
+  const int16_t in = uiIndoorT(s);
+  if (in != INT16_MIN) {  // weatherbox: indoor temperature from the Air Sensor, under the outdoor one
+    char iv[8];
+    snprintf(iv, sizeof iv, "%d", in);
+    const int lw = textW("INSIDE", 1) + 5, nw = vecWidth(VF_OUTFIT, iv[0] == '-' ? iv + 1 : iv, 14) + (iv[0] == '-' ? 7 : 0) + 9;
+    const int x = 166 - (lw + nw) / 2;
+    text(x, 109, 1, MUTED, "INSIDE");
+    outfitNum(x + lw + nw / 2, 106, 14, iv, s.accent, BG, 'o');
+  }
   char desc[24];
   snprintf(desc, sizeof desc, "%s", s.wx.rainIn ? rainSoonText(s.wx.rainIn) : weatherText(s.wx.code));
   textC(120, 124, 2, TEXT, desc);
@@ -86,7 +95,9 @@ void themeWeather(const UiState &s, bool full) {
     }, &t);
   }
   static uint32_t lastAnim = 0;
-  if (!(full || lastWx != s.wx.version || lastWxOn != (int)s.weatherOn)) {
+  static int16_t lastIn = INT16_MIN;
+  const int16_t in = uiIndoorT(s);
+  if (!(full || lastWx != s.wx.version || lastWxOn != (int)s.weatherOn || lastIn != in)) {
     if (s.weatherOn && s.wx.ok && s.ms - lastAnim >= 150) {
       lastAnim = s.ms;
       uiPaint(false, IC_X, IC_Y, IC_W, IC_H, paintIcon, (void *)&s);
@@ -95,6 +106,7 @@ void themeWeather(const UiState &s, bool full) {
   }
   lastWx = s.wx.version;
   lastWxOn = s.weatherOn;
+  lastIn = in;
   uiPaint(full, 0, 24, 240, 216, paintWeather, (void *)&s);
 }
 

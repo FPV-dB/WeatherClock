@@ -78,6 +78,17 @@ void tempText(int cx, int y, uint8_t sz, uint16_t c, float v) {
   degree(x + textW(b, sz) + sz + 1, y, sz, c);
 }
 
+// weatherbox: "INSIDE 23°" centred on cx (label in cl, temperature in cv)
+void indoorText(int cx, int y, uint16_t cl, uint16_t cv, int16_t t) {
+  char b[8];
+  snprintf(b, sizeof b, "%d", t);
+  const int lw = textW("INSIDE ", 1), bw = textW(b, 1);
+  int x = cx - (lw + bw + 6) / 2;
+  text(x, y, 1, cl, "INSIDE ");
+  text(x + lw, y, 1, cv, b);
+  degree(x + lw + bw + 1, y, 1, cv);
+}
+
 // Thick line with rounded ends (two triangles + two circles).
 void thickLine(float x0, float y0, float x1, float y1, float w, uint16_t c) {
   float dx = x1 - x0, dy = y1 - y0, len = sqrtf(dx * dx + dy * dy), r = w / 2;

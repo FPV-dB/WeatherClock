@@ -16,8 +16,19 @@ static void weatherCard(const UiState &s, int x, int y) {
     weatherIcon(cx, y + 42, 0.8f, s.wx.code, s.wx.day, CARD);
     tempText(cx, y + 70, 3, TEXT, s.wx.t);
     char mm[20];
-    snprintf(mm, sizeof mm, "%d / %d", (int)lroundf(s.wx.tmin), (int)lroundf(s.wx.tmax));
-    textC(cx, y + 102, 1, MUTED, mm);
+    const int16_t in = uiIndoorT(s);
+    if (in != INT16_MIN) {  // weatherbox: "13/24  IN 23°" with the Air Sensor's indoor temperature
+      snprintf(mm, sizeof mm, "%d/%d  ", (int)lroundf(s.wx.tmin), (int)lroundf(s.wx.tmax));
+      char iv[12];
+      snprintf(iv, sizeof iv, "IN %d", in);
+      const int mw = textW(mm, 1), iw = textW(iv, 1), x = cx - (mw + iw + 6) / 2;
+      text(x, y + 102, 1, MUTED, mm);
+      text(x + mw, y + 102, 1, s.accent, iv);
+      degree(x + mw + iw + 1, y + 102, 1, s.accent);
+    } else {
+      snprintf(mm, sizeof mm, "%d / %d", (int)lroundf(s.wx.tmin), (int)lroundf(s.wx.tmax));
+      textC(cx, y + 102, 1, MUTED, mm);
+    }
   } else {
     textC(cx, y + 50, 3, DIM, "--");
     textC(cx, y + 92, 1, MUTED, s.weatherOn ? tr("buscando...", "loading...", "buscando...") : tr("desligado", "off", "apagado"));
@@ -73,8 +84,11 @@ void themeMatrix(const UiState &s, bool full) {
       lastSecW = w;
     }
   }
-  if (full || lastWx != s.wx.version || lastWxOn != (int)s.weatherOn) {
+  static int16_t lastIn = INT16_MIN;
+  const int16_t in = uiIndoorT(s);
+  if (full || lastWx != s.wx.version || lastWxOn != (int)s.weatherOn || lastIn != in) {
     uiPaint(full, 0, 112, 240, 128, paintCards, (void *)&s);
+    lastIn = in;
     lastWx = s.wx.version;
     lastWxOn = s.weatherOn;
   }

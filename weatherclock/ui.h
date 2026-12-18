@@ -3,6 +3,7 @@
 // is what appears on the device.
 #pragma once
 #include <Adafruit_GFX.h>
+#include <math.h>
 #include <stdint.h>
 #include <time.h>
 
@@ -208,6 +209,7 @@ struct UiState {
   const UiWorld *world;    // weatherbox: World clock / World weather cities (null = none)
   const UiDrone *drone;    // weatherbox: drone for the Drone face (null = DJI Neo 2)
   const UiAirSensor *air;  // weatherbox: Indoor air readings (null = no fresh data)
+  bool indoorOn;           // weatherbox: also show the indoor temperature on the weather faces (Sensor tab)
 };
 
 constexpr uint16_t uiRgb(uint8_t r, uint8_t g, uint8_t b) {
@@ -216,6 +218,14 @@ constexpr uint16_t uiRgb(uint8_t r, uint8_t g, uint8_t b) {
 
 // s.wx temperature in °C, for decisions (scarf, glasses) that must not change with the unit.
 inline float uiTempC(const UiState &s, float v) { return s.fahr ? (v - 32) * 5 / 9 : v; }
+
+// weatherbox: indoor temperature from the Air Sensor, whole degrees in the clock's unit; INT16_MIN = don't show.
+// Faces keep the last value they drew and redraw only when it changes.
+inline int16_t uiIndoorT(const UiState &s) {
+  if (!s.indoorOn || !s.air) return INT16_MIN;
+  float c = s.air->t10 / 10.0f;
+  return (int16_t)lroundf(s.fahr ? c * 9 / 5 + 32 : c);
+}
 
 // Pixel-art sprite. Sprites are generated from assets/*.txt by assets/generate.js into
 // assets.h (SPR_<NAME>) and live in flash (PROGMEM), at 4 bits per pixel.
