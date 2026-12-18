@@ -1,23 +1,23 @@
 {
-  "version": "2.0.28",
+  "version": "2.0.29",
   "date": "2026-12-18",
   "file": "weatherclock.bin",
-  "size": 663744,
+  "size": 665024,
   "gz": "weatherclock.bin.gz",
-  "gzsize": 478485,
-  "sig": "bt62a7+RxJqB9QPIxFQ9ODPfCdFFg9ESJhIZ+44pzzvUgK9fU1xBak9Wm62mZ3786n12TAdomdNpcWGsNHzrCt+WCuKO27F45F2HPI1RE2oppcWCOmqLBtpIx90h+t6LgNsv51pD03c5VCIyjWtwvJ2F+vKeFrkKcIB5WzL5C10eIe9nZZaokPFrmuquSIOBaQko2p0Wr1qlJM2aNepDkkEO2eWzvf6Pfpi9TzQPXsGBlkb1vnWdlkAAap8q9g5CCagwdXpdy+J31pL6ThPmHPDR2VTGovxy0/npg5UYaMAwtjzaysrA3L/xYrQlO4iPxdVRJEAdyDbdgSwRqHszPg==",
-  "gzsig": "o/7thxNd8ETuF7tPpHohdauLaRZNQaBmhd+7GCmPPQIyGZ6Dexa0BY2jH4bIE9Qt9shrj+FKfcVyQrn6KwyHm/UHYObxMWCRp30V7FU92tO+PFICTum41xHAfjZe1TL8F4o2HBUF6h3gDOaab2GetzXdfkI0FVGXIYfCD6ji6EpsDWrhLtyBFySZCf/7Rm+3NZX2I2S+ZOhMeCrmpftLSm9tX1iNmAfpWIfo0TYF2wSYYGAgNQRCza5g5VwJ8LiBrM7AXDq5BjNDT2blD6zrEpkJPBsxjjPoV5WgO32jMbO/s6SiO92/QK6EYgT47xtFE448mP4EeCNzKiHtqHLL1g==",
-  "panel": "panel-96b61c980a72b462c7e774da.html.gz",
-  "psri": "sha256-lrYcmApytGLH53Taw0Gf8a6YbDcH5RS2HpVFU9lrHkc=",
+  "gzsize": 479425,
+  "sig": "A6+oia8VMFrnekkpWIEQBOr5tTsKrZp3lriQN5VvB53n9/ksNOyv+7CbLrKTeOigVuWSHp9dpX1xXO+Eb+t3YZZJLSJhXd/1ROnjCIr2WkJpqmO01CGPmIrrR0gYAhl9S5UbnCeUPJHhAEPaAmBxdOMM2xK1QjrCPNJbwLJMUVEyQv/iWx03Rnm/HMP0ScT53tnWtJI7XSyzswHM9Z79qWzcWQRJojeGxnnPdXJ6nYchZ+aBgrQM93i7PDsSbeZCVpQx7jg/2DOfTa4z0CDWxpvQDhxxuEXPY+/OW9FdUnRj2/9VTOzNc0ZnMK+6P4tE/BqMgqwSIcO7no86o9Sgmw==",
+  "gzsig": "Bff0IWhRavm3X4CUsLXo9xkUV/mrVsX/EVfiI/kD5hYCON2kRj/tYxWyNEF4Rj6HannH+bbcH3HN/SEzaHj94zgOgjEfCirnWQ3MLEIxQAMnuz1J/p0rz0Y/jyT2bjvwTLTfgapgxLuf5px1zgQ/Xo8MtrmsqOvqlD/0CGuQs9IEG1YetPB8SezdWLbLIBH7xsmZHH3O7lfAnvfahTw2G/wErP3+tCGKH2ECVEwSy1i/t8RpaDPJscSa9pdOYY6PZWI5N4xIOWkCAigIs3xjAxxfb8PoPkxoC2gWrKac1KNPXB/5XkJTUyBjDTvJR584Bi3HU6j3sKb6IDVEJ0lWUg==",
+  "panel": "panel-8a0bafabf54219b66f583b4e.html.gz",
+  "psri": "sha256-iguvq/VCGbZvWDtOmH5AvvykT9bAHUpDJq50SbobbWE=",
   "notes": {
     "en": [
-      "Indoor air face, Sensor tab, air warnings"
+      "Indoor temperature on Weather, Matrix and Scene"
     ],
     "pt": [
-      "Indoor air face, Sensor tab, air warnings"
+      "Indoor temperature on Weather, Matrix and Scene"
     ],
     "es": [
-      "Indoor air face, Sensor tab, air warnings"
+      "Indoor temperature on Weather, Matrix and Scene"
     ]
   }
 }
